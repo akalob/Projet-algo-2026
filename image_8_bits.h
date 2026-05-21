@@ -1,0 +1,20 @@
+#ifndef _IMAGE_8_BITS_H
+#define _IMAGE_8_BITS_H
+
+typedef struct bmp8{
+    unsigned char* header[54]; // Pour stocker l'en tête (l'ordinateur doit savoir si on parle d'une image bmp, d'un fichier musique ect)
+    unsigned char* color_table[1024]; // Pour stocker la table de couleur (pour les images 8 bits, il y a 256 couleurs possibles, et chaque couleur est définie par 4 octets : rouge, vert, bleu et un octet de remplissage)
+    unsigned char* data; // Pour stocker les données de l'image (les pixels)
+
+    unsigned int* width; // Pour stocker la largeur de l'image
+    unsigned int* height; // Pour stocker la hauteur de l'image
+    unsigned int* color_depth; // Pour stocker la profondeur de couleur (pour les images 8 bits, la profondeur de couleur est de 8 bits, ce qui signifie que chaque pixel est représenté par 1 octet)
+    unsigned int* data_size; // Pour stocker la taille des données de l'image (le nombre de pixels multiplié par la profondeur de couleur, plus les éventuels octets de remplissage pour que chaque ligne de pixels soit un multiple de 4 octets)
+} bmp8;
+
+bmp8 *bmp8_load_image(const char *filename); // Pour charger une image à partir d'un fichier
+void bmp8_save_image(const char *filename, bmp8 *image); // Pour sauvegarder une image dans un fichier
+void bmp8_free_image(bmp8 *image); // Pour libérer la mémoire allouée
+void bmp8_print_info(bmp8 *image); // Pour afficher les informations de l'image (largeur, hauteur, profondeur de couleur, taille des données)
+
+#endif
