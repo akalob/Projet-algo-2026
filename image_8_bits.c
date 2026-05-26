@@ -4,12 +4,14 @@ bmp8 * bmp8_load_image(const char *filename) {
     FILE *fichier_1 = fopen(filename, "rb");
     if (fichier_1 == NULL){
         // errno est automatiquement modifié
+        fprintf(stderr, "Erreur d'ouverture du fichier : %s\n", strerror(errno));
         return NULL; // si le fichier n'a pas pu être ouvert, on retourne une erreur
     }
     bmp8 *image = malloc(sizeof(bmp8));
     if (image == NULL){
         fclose(fichier_1);
         // errno est automatiquement modifié
+        fprintf(stderr, "Erreur d'allocation de mémoire : %s\n", strerror(errno));
         return NULL; // si la mémoire n'a pas pu être allouée, on retourne une erreur
     }
     size_t nbr_lu_header = fread(&(image->header), sizeof(image->header), 1, fichier_1); // 
@@ -17,12 +19,14 @@ bmp8 * bmp8_load_image(const char *filename) {
         free (image);
         fclose(fichier_1);
         errno = EIO; // EIO signifie que l'entrée/sortie a échoué, mais dans ce cas, on peut l'utiliser pour dire que la lecture de l'en tête a échoué
+        fprintf(stderr, "Erreur de lecture du fichier : %s\n", strerror(errno));
         return NULL; // si la lecture de l'en tête a échoué, on retourne une erreur
     }
     if (image->header[0] != 'B' || image->header[1] != 'M'){
         free (image);
         fclose(fichier_1);
         errno = ENOEXEC; // ENOEXCEC signifie que le fichier n'est pas exécutable, mais dans ce cas, on peut l'utiliser pour dire que le fichier n'est pas une image bmp
+        fprintf(stderr, "Le fichier n'est pas une image BMP : %s\n", strerror(errno));
         return NULL; // si le fichier n'est pas une image bmp, on retourne une erreur
     }
     image->color_depth = *((unsigned short *)&image->header[28]);
@@ -30,6 +34,7 @@ bmp8 * bmp8_load_image(const char *filename) {
         free (image);
         fclose(fichier_1);
         errno = ENOEXEC;
+        fprintf(stderr,"Le fichier n'est pas une image BMP 8 bits : %s\n", strerror(errno));
         return NULL; // si la profondeur de couleur n'est pas de 8 bits, on retourne une erreur
     }
     image->width = *((unsigned int *)&image->header[18]);
@@ -40,21 +45,55 @@ bmp8 * bmp8_load_image(const char *filename) {
         free(image);
         fclose(fichier_1);
         errno = EIO;
+        fprintf(stderr, "erreur de lecture du fichier : %s\n", strerror(errno));
         return NULL; // si la lecture de la table de couleur a échoué, on retourne une erreur
     }
     image->data = malloc(image->data_size);
     if (image->data == NULL){
         free(image);
         fclose(fichier_1);
+        fprintf(stderr, "Erreur d'allocation de mémoire : %s\n", strerror(errno));
         return NULL; // si la mémoire pour les données de l'image n'a pas pu être allouée, on retourne une erreur
     }
     size_t nbr_lu_data = fread(image->data, image->data_size, 1, fichier_1);
     if (nbr_lu_data < 1){
+        free(image->data);
         free(image);
         fclose(fichier_1);
         errno = EIO;
+        fprintf(stderr, "Erreur de lecture du fichier : %s\n", strerror(errno));
         return NULL; // si la lecture des données de l'image a échoué, on retourne une erreur
     }
     fclose(fichier_1);
     return image;
+}
+
+void bmp8_save_image(const char *filename, const bmp8 *image){
+    FILE * fichier_1 = fopen(filename, "wb");
+    if (fichier_1 == NULL){
+        fprintf(stderr, "Erreur d'ouverture du fichier : %s\n", strerror(errno));
+        return; // si le fichier n'a pas pu être ouvert, on retourne une erreur
+    }
+    size_t nbr_w_header = fwrite(&(image->header), sizeof(image->header), 1, fichier_1);
+    if (nbr_w_header < 1){
+        fclose(fichier_1);
+        errno = EIO;
+        fprintf(stderr, "Erreur d'écriture du fichier : %s\n", strerror(errno));
+        return; // si l'écriture de l'en tête a échoué, on retourne une erreur
+    }
+    size_t nbr_w_couleur = fwrite(&(image->color_table), sizeof(image->color_table), 1, fichier_1);
+    if (nbr_w_couleur < 1){
+        fclose(fichier_1);
+        errno = EIO;
+        fprintf(stderr, "Erreur d'écriture du fichier : %s\n", strerror(errno));
+        return; // si l'écriture de la table de couleur a échoué, on retourne une erreur
+    }
+    size_t nbr_w_data = fwrite((image->data), image->data_size, 1, fichier_1);
+    if (nbr_w_data < 1){
+        fclose(fichier_1);
+        errno = EIO;
+        fprintf(stderr, "Erreur d'écriture du fichier : %s\n", strerror(errno));
+        return; // si l'écriture des données de l'image a échoué, on retourne une erreur
+    }    
+    fclose(fichier_1);
 }
