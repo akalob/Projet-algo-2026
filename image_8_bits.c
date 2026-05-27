@@ -136,3 +136,50 @@ void bmp8_print_info(const bmp8 *image){
     fprintf(stdout, "\tData Size : %u\n", image->data_size);
 }
 
+void bmp8_negative(bmp8 * image){
+    if (image == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur l'image est NULL dans bmp8_negative : %s\n", strerror(errno));
+        return;
+    }
+for (unsigned int i = 0; i < image->data_size; i++){
+    image->data[i] = 255 - image->data[i];
+}
+}
+
+void bmp8_brightness(bmp8 * image, int value){
+    if (image == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur l'image est NULL dans bmp8_brightness : %s\n", strerror(errno));
+        return;
+    }
+    int temp;
+    for (unsigned int i = 0; i < image->data_size; i++){
+         temp = (int)image->data[i] + value;
+        if (temp > 255){
+            image->data[i] = 255;
+        }
+        else if (temp < 0){
+            image->data[i] = 0;
+        }
+        else {
+            image->data[i] = (unsigned char) temp;
+        }
+    }
+}
+
+void bmp8_threshold(bmp8 * image, int threshold){
+    if (image == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur l'image est NULL dans bmp8_threshold : %s\n", strerror(errno));
+        return;
+    }
+    for (unsigned int i = 0; i < image->data_size; i++){
+        if (image->data[i] >= threshold){
+            image->data[i] = 255;
+        }
+        else {
+            image->data[i] = 0;
+        }
+    }
+}
