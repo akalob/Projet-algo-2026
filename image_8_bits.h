@@ -19,6 +19,6 @@ typedef struct bmp8{
 bmp8 *bmp8_load_image(const char *filename); // Pour charger une image à partir d'un fichier
 void bmp8_save_image(const char *filename, const bmp8 *image); // Pour sauvegarder une image dans un fichier
 void bmp8_free_image(bmp8 *image); // Pour libérer la mémoire allouée
-void bmp8_print_info(bmp8 *image); // Pour afficher les informations de l'image (largeur, hauteur, profondeur de couleur, taille des données)
+void bmp8_print_info(const bmp8 *image); // Pour afficher les informations de l'image (largeur, hauteur, profondeur de couleur, taille des données)
 
 #endif
