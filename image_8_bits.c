@@ -54,7 +54,7 @@ bmp8 * bmp8_load_image(const char *filename) {
         image = NULL;
         fclose(fichier_1);
         errno = EIO;
-        fprintf(stderr, "erreur de lecture de la table de couleur dans bmp8_load_image: %s\n", strerror(errno));
+        fprintf(stderr, "Erreur de lecture de la table de couleur dans bmp8_load_image: %s\n", strerror(errno));
         return NULL; // si la lecture de la table de couleur a échoué, on retourne une erreur
     }
     image->data = malloc(image->data_size);
@@ -126,7 +126,7 @@ void bmp8_free_image(bmp8 *image){
 void bmp8_print_info(const bmp8 *image){
     if (image == NULL){
         errno = EINVAL;
-        fprintf(stderr, "Erreur l'image est NULL dans bmp8_print_info : %s\n", strerror(errno));
+        fprintf(stderr, "Erreur : l'image est NULL dans bmp8_print_info : %s\n", strerror(errno));
         return;
     }
     fprintf(stdout, "Image Info :\n");
@@ -139,7 +139,7 @@ void bmp8_print_info(const bmp8 *image){
 void bmp8_negative(bmp8 * image){
     if (image == NULL){
         errno = EINVAL;
-        fprintf(stderr, "Erreur l'image est NULL dans bmp8_negative : %s\n", strerror(errno));
+        fprintf(stderr, "Erreur : l'image est NULL dans bmp8_negative : %s\n", strerror(errno));
         return;
     }
 for (unsigned int i = 0; i < image->data_size; i++){
@@ -147,10 +147,10 @@ for (unsigned int i = 0; i < image->data_size; i++){
 }
 }
 
-void bmp8_brightness(bmp8 * image, int value){
+void bmp8_brightness(bmp8 * image, const int value){
     if (image == NULL){
         errno = EINVAL;
-        fprintf(stderr, "Erreur l'image est NULL dans bmp8_brightness : %s\n", strerror(errno));
+        fprintf(stderr, "Erreur : l'image est NULL dans bmp8_brightness : %s\n", strerror(errno));
         return;
     }
     int temp;
@@ -168,10 +168,10 @@ void bmp8_brightness(bmp8 * image, int value){
     }
 }
 
-void bmp8_threshold(bmp8 * image, int threshold){
+void bmp8_threshold(bmp8 * image, const int threshold){
     if (image == NULL){
         errno = EINVAL;
-        fprintf(stderr, "Erreur l'image est NULL dans bmp8_threshold : %s\n", strerror(errno));
+        fprintf(stderr, "Erreur : l'image est NULL dans bmp8_threshold : %s\n", strerror(errno));
         return;
     }
     for (unsigned int i = 0; i < image->data_size; i++){
@@ -182,4 +182,43 @@ void bmp8_threshold(bmp8 * image, int threshold){
             image->data[i] = 0;
         }
     }
+}
+
+void bmp8_applyFilter(bmp8 * image, const float ** kernel, const int kernelSize){
+    if (image == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur : l'image est NULL dans bmp8_applyFilter : %s\n", strerror(errno));
+        return;
+    }
+    unsigned char * temp = NULL;
+    unsigned int n = kernelSize / 2;
+    float valeur = 0;
+    temp = malloc(image->data_size * sizeof(unsigned char));
+    if (temp == NULL){
+        fprintf(stderr, "Erreur d'allocation de memoire dans bmp_8_applyFilter : %s\n", strerror(errno));
+        return;
+    }
+    for (int i = n; i < image->height - n; i++){
+        for (int j = n; j < image->width - n; j++){
+            for (int k = -n; k <= n; k++){
+                for (int l = -n; l <= n; l++){
+                    valeur += image->data[((i - k) * image->width + (j - l) )] * kernel[k + n][l + n];
+                }   
+            }
+            if (valeur < 0){
+                valeur = 0;
+            }
+            else if(valeur > 255){
+                valeur = 255;
+            }
+            temp[i * image->width + j] = valeur;
+            valeur = 0;
+        }
+    }
+    for (unsigned int i = n; i < image->height - n; i++){
+        for (unsigned int j = n; j < image->width - n; j++){
+            image->data[i * image->width + j] = temp[i * image->width + j];
+        }
+    }
+    free(temp);
 }
