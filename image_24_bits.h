@@ -62,6 +62,7 @@ int colorDepth;
 pixel **data;
 } bmp24;
 
-
+pixel ** bmp24_allocateDataPixels (int width, int height);
+void bmp24_freeDataPixels (pixel ** pixels, int height);
 
 #endif
