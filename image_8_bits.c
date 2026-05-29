@@ -14,9 +14,9 @@ bmp8 * bmp8_load_image(const char *filename) {
     }
     bmp8 *image = malloc(sizeof(bmp8));
     if (image == NULL){
-        fclose(fichier_1);
         // errno est automatiquement modifié
         fprintf(stderr, "Erreur d'allocation de la mémoire de la structure dans bmp8_load_image: %s\n", strerror(errno));
+        fclose(fichier_1);
         return NULL; // si la mémoire n'a pas pu être allouée, on retourne une erreur
     }
     size_t nbr_lu_header = fread(&(image->header), sizeof(image->header), 1, fichier_1); // 
@@ -36,7 +36,8 @@ bmp8 * bmp8_load_image(const char *filename) {
         fprintf(stderr, "Le fichier n'est pas une image BMP dans bmp8_load_image: %s\n", strerror(errno));
         return NULL; // si le fichier n'est pas une image bmp, on retourne une erreur
     }
-    image->color_depth = *((unsigned short *)&image->header[28]);
+    image->color_depth = ((uint16_t)image->header[28]) |
+    ((uint16_t)image->header[29] << 8);
     if (image->color_depth != 8){
         free (image);
         image = NULL;
@@ -45,9 +46,18 @@ bmp8 * bmp8_load_image(const char *filename) {
         fprintf(stderr,"Le fichier n'est pas une image BMP 8 bits dans bmp8_load_image : %s\n", strerror(errno));
         return NULL; // si la profondeur de couleur n'est pas de 8 bits, on retourne une erreur
     }
-    image->width = *((unsigned int *)&image->header[18]);
-    image->height = *((unsigned int *)&image->header[22]);
-    image->data_size = *((unsigned int *)&image->header[34]); // la taille des données de l'image est stockée à l'offset 34 de l'en tête, et elle est de 4 octets, donc on cast l'adresse avec un unsigned int pour la lire
+    image->width = ((uint32_t)image->header[18]) |
+    ((uint32_t)image->header[19] << 8) |
+    ((uint32_t)image->header[20] << 16)|
+    ((uint32_t)image->header[21] << 24);
+    image->height = ((uint32_t)image->header[22]) |
+    ((uint32_t)image->header[23] << 8)  |
+    ((uint32_t)image->header[24] << 16) |
+    ((uint32_t)image->header[25] << 24);
+    image->data_size = ((uint32_t)image->header[34]) |
+    ((uint32_t)image->header[35] << 8)  |
+    ((uint32_t)image->header[36] << 16) |
+    ((uint32_t)image->header[37] << 24);
     size_t nbr_lu_couleur = fread(&(image->color_table), sizeof(image->color_table), 1, fichier_1);
     if (nbr_lu_couleur < 1){
         free(image);
@@ -59,10 +69,10 @@ bmp8 * bmp8_load_image(const char *filename) {
     }
     image->data = malloc(image->data_size);
     if (image->data == NULL){
+        fprintf(stderr, "Erreur d'allocation de la mémoire pour la data dans bmp8_load_image: %s\n", strerror(errno));
         free(image);
         image = NULL;
         fclose(fichier_1);
-        fprintf(stderr, "Erreur d'allocation de la mémoire pour la data dans bmp8_load_image: %s\n", strerror(errno));
         return NULL; // si la mémoire pour les données de l'image n'a pas pu être allouée, on retourne une erreur
     }
     size_t nbr_lu_data = fread(image->data, image->data_size, 1, fichier_1);
