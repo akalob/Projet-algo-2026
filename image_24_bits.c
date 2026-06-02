@@ -4,7 +4,7 @@ pixel ** bmp24_allocateDataPixels (int width, int height){
     pixel ** p = malloc(height * sizeof(pixel *));
     if (p == NULL){
         fprintf(stderr, "Erreur d'allocation de mémoire dans bmp24_allocate : %s\n", strerror(errno));
-        return NULL;
+        exit(1);
     }
     for (int i = 0; i < height; i++){
         p[i] = malloc(width * sizeof(pixel));
@@ -14,7 +14,7 @@ pixel ** bmp24_allocateDataPixels (int width, int height){
                 free(p[j]);
             }
             free(p);
-            return NULL;
+            exit(1);
         }
     }
     return p;
@@ -22,7 +22,7 @@ pixel ** bmp24_allocateDataPixels (int width, int height){
 
 void bmp24_freeDataPixels (pixel ** pixels, int height){
     if (pixels == NULL){
-        return;
+        exit(1);
     }
     for (int i = 0; i < height; i++){
         free(pixels[i]);
