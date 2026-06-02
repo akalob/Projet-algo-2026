@@ -4,7 +4,11 @@
 
 
 int main(){
-    int a = afficher_menu();
-    printf("numero : %d\n", a);
+    bmp8 * image = bmp8_load_image("barbara_gray.bmp");
+    bmp8_save_image("barbara_copie.bmp", image);
+    bmp8_print_info(image);
+    bmp8_negative(image);
+    bmp8_save_image("barbara_copie_negative.bmp", image);
+    free(image);
     return 0;
 }

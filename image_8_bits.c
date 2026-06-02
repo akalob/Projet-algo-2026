@@ -46,18 +46,30 @@ bmp8 * bmp8_load_image(const char *filename) {
         fprintf(stderr,"Le fichier n'est pas une image BMP 8 bits dans bmp8_load_image : %s\n", strerror(errno));
         return NULL; // si la profondeur de couleur n'est pas de 8 bits, on retourne une erreur
     }
-    image->width = ((uint32_t)image->header[18]) |
+    image->width = 
+    ((uint32_t)image->header[18]) |
     ((uint32_t)image->header[19] << 8) |
     ((uint32_t)image->header[20] << 16)|
     ((uint32_t)image->header[21] << 24);
-    image->height = ((uint32_t)image->header[22]) |
+
+    image->height = 
+    ((uint32_t)image->header[22]) |
     ((uint32_t)image->header[23] << 8)  |
     ((uint32_t)image->header[24] << 16) |
     ((uint32_t)image->header[25] << 24);
-    image->data_size = ((uint32_t)image->header[34]) |
+
+    image->data_size = 
+    ((uint32_t)image->header[34]) |
     ((uint32_t)image->header[35] << 8)  |
     ((uint32_t)image->header[36] << 16) |
     ((uint32_t)image->header[37] << 24);
+
+    if (image->data_size == 0) {
+        // En 8 bits, chaque ligne doit être un multiple de 4 octets (padding)
+        uint32_t taille_ligne_avec_padding = ((image->width + 3) / 4) * 4;
+        image->data_size = taille_ligne_avec_padding * image->height;
+    } // fonction récupérer car dans la data les valeurs étaient mises à 0
+
     size_t nbr_lu_couleur = fread(&(image->color_table), sizeof(image->color_table), 1, fichier_1);
     if (nbr_lu_couleur < 1){
         free(image);
@@ -67,6 +79,7 @@ bmp8 * bmp8_load_image(const char *filename) {
         fprintf(stderr, "Erreur de lecture de la table de couleur dans bmp8_load_image: %s\n", strerror(errno));
         return NULL; // si la lecture de la table de couleur a échoué, on retourne une erreur
     }
+    
     image->data = malloc(image->data_size);
     if (image->data == NULL){
         fprintf(stderr, "Erreur d'allocation de la mémoire pour la data dans bmp8_load_image: %s\n", strerror(errno));
@@ -75,6 +88,7 @@ bmp8 * bmp8_load_image(const char *filename) {
         fclose(fichier_1);
         return NULL; // si la mémoire pour les données de l'image n'a pas pu être allouée, on retourne une erreur
     }
+
     size_t nbr_lu_data = fread(image->data, image->data_size, 1, fichier_1);
     if (nbr_lu_data < 1){
         free(image->data);
