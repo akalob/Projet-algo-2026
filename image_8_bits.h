@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include "memoire.h"
 
 typedef struct bmp8{
     unsigned char header[54]; // Pour stocker l'en tête (l'ordinateur doit savoir si on parle d'une image bmp, d'un fichier musique ect)
@@ -17,6 +18,7 @@ typedef struct bmp8{
     unsigned int color_depth; // Pour stocker la profondeur de couleur (pour les images 8 bits, la profondeur de couleur est de 8 bits, ce qui signifie que chaque pixel est représenté par 1 octet)
     unsigned int data_size; // Pour stocker la taille des données de l'image (le nombre de pixels multiplié par la profondeur de couleur, plus les éventuels octets de remplissage pour que chaque ligne de pixels soit un multiple de 4 octets)
 } bmp8;
+
 
 bmp8 *bmp8_load_image(const char *filename); // Pour charger une image à partir d'un fichier
 void bmp8_save_image(const char *filename, const bmp8 *image); // Pour sauvegarder une image dans un fichier

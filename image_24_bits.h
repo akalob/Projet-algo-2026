@@ -1,6 +1,7 @@
 #ifndef _IMAGE_24_BITS_H
 #define _IMAGE_24_BITS_H
 
+#include "memoire.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
