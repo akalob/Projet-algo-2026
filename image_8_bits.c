@@ -92,7 +92,7 @@ bmp8 * bmp8_load_image(const char *filename) {
     return image;
 }
 
-void bmp8_save_image(const char *filename, const bmp8 *image){
+void bmp8_save_image(const char *filename, bmp8 *image){
     if (filename == NULL || image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur : le nom du fichier ou l'image est NULL dans bmp8_save_image : %s\n", strerror(errno));
@@ -127,7 +127,7 @@ void bmp8_save_image(const char *filename, const bmp8 *image){
     fclose(fichier_1);
 }
 
-bmp8 *bmp8_copy_image(const bmp8 *image){
+bmp8 *bmp8_copy_image(bmp8 *image){
     if (image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur : l'image est NULL dans bmp8_copy_image : %s\n", strerror(errno));
@@ -158,7 +158,7 @@ void bmp8_free_image(bmp8 *image){
         image = NULL;
 }
 
-void bmp8_print_info(const bmp8 *image){
+void bmp8_print_info(bmp8 *image){
     if (image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur : l'image est NULL dans bmp8_print_info : %s\n", strerror(errno));
@@ -182,7 +182,7 @@ for (unsigned int i = 0; i < image->data_size; i++){
 }
 }
 
-void bmp8_brightness(bmp8 * image, const int value){
+void bmp8_brightness(bmp8 * image, int value){
     if (image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur : l'image est NULL dans bmp8_brightness : %s\n", strerror(errno));
@@ -203,7 +203,7 @@ void bmp8_brightness(bmp8 * image, const int value){
     }
 }
 
-void bmp8_threshold(bmp8 * image, const int threshold){
+void bmp8_threshold(bmp8 * image, int threshold){
     if (image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur : l'image est NULL dans bmp8_threshold : %s\n", strerror(errno));
@@ -219,7 +219,7 @@ void bmp8_threshold(bmp8 * image, const int threshold){
     }
 }
 
-void bmp8_applyFilter(bmp8 * image, const float ** kernel, const int kernelSize){
+void bmp8_applyFilter(bmp8 * image, float ** kernel, int kernelSize){
     if (image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur : l'image est NULL dans bmp8_applyFilter : %s\n", strerror(errno));
@@ -229,11 +229,11 @@ void bmp8_applyFilter(bmp8 * image, const float ** kernel, const int kernelSize)
     unsigned int n = kernelSize / 2;
     float valeur = 0;
     temp = malloc(image->data_size * sizeof(unsigned char));
-    modifier_list(temp, bmp_8);
     if (temp == NULL){
         fprintf(stderr, "Erreur d'allocation de memoire dans bmp_8_applyFilter : %s\n", strerror(errno));
         sortir(1);
     }
+    modifier_list(temp, bmp_8);
     for (int i = n; i < image->height - n; i++){
         for (int j = n; j < image->width - n; j++){
             for (int k = -n; k <= n; k++){
@@ -257,4 +257,51 @@ void bmp8_applyFilter(bmp8 * image, const float ** kernel, const int kernelSize)
         }
     }
     actualiser(temp);
+}
+
+void bmp8_changement_image (bmp8 * image, int kernel){
+    if (image == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur l'image est NULL dans bmp24_apply_filter : %s\n", strerror(errno));
+        sortir(1);
+    }
+    int kernel_size = 3;
+    // Box Blur
+    float box_l0[] = {1.f/9, 1.f/9, 1.f/9}; float box_l1[] = {1.f/9, 1.f/9, 1.f/9}; float box_l2[] = {1.f/9, 1.f/9, 1.f/9};
+    float *k_box[] = {box_l0, box_l1, box_l2};
+    // Gaussian Blur
+    float g_l0[] = {1.f/16, 2.f/16, 1.f/16}; float g_l1[] = {2.f/16, 4.f/16, 2.f/16}; float g_l2[] = {1.f/16, 2.f/16, 1.f/16};
+    float *k_gauss[] = {g_l0, g_l1, g_l2};
+    // Outline
+    float o_l0[] = {-1.f, -1.f, -1.f}; float o_l1[] = {-1.f,  8.f, -1.f}; float o_l2[] = {-1.f, -1.f, -1.f};
+    float *k_outline[] = {o_l0, o_l1, o_l2};
+    // Emboss
+    float e_l0[] = {-2.f, -1.f,  0.f}; float e_l1[] = {-1.f,  1.f,  1.f}; float e_l2[] = { 0.f,  1.f,  2.f};
+    float *k_emboss[] = {e_l0, e_l1, e_l2};
+    // Sharpen
+    float s_l0[] = { 0.f, -1.f,  0.f}; float s_l1[] = {-1.f,  5.f, -1.f}; float s_l2[] = { 0.f, -1.f,  0.f};
+    float *k_sharpen[] = {s_l0, s_l1, s_l2};
+    //
+    float ** a = NULL;
+    if (kernel == boxBlur){
+        a = k_box;
+    }
+    else if (kernel == gaussianBlur){
+        a = k_gauss;
+    }
+    else if (kernel == outline){
+        a = k_outline;
+    }
+    else if (kernel == sharpen){
+        a = k_sharpen;
+    }
+    else if (kernel == emboss){
+        a = k_emboss;
+    }
+    else {
+    errno = EIO;
+    fprintf(stderr, "Erreur le kernel employé n'est pas valide dans bmp8_changement_image : %s\n", strerror(errno));
+    sortir(1);
+    }
+    bmp8_applyFilter(image, a, kernel_size);
 }
