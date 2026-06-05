@@ -6,7 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include "memoire.h"
+
 
 typedef struct bmp8{
     unsigned char header[54]; // Pour stocker l'en tête (l'ordinateur doit savoir si on parle d'une image bmp, d'un fichier musique ect)

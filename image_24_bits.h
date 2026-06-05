@@ -1,7 +1,7 @@
 #ifndef _IMAGE_24_BITS_H
 #define _IMAGE_24_BITS_H
 
-#include "memoire.h"
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -65,5 +65,14 @@ pixel **data;
 
 pixel ** bmp24_allocateDataPixels (int width, int height);
 void bmp24_freeDataPixels (pixel ** pixels, int height);
+bmp24 * bmp24_allocate (int width, int height, int colorDepth);
+void bmp24_free (bmp24 * image);
+void file_rawRead (uint32_t position, void * buffer, uint32_t size, size_t n, FILE * file);
+void file_rawWrite (uint32_t position, void * buffer, uint32_t size, size_t n, FILE * file);
+void bmp24_readPixelValue (bmp24 * image, int x, int y, FILE * file);
+void bmp24_readPixelData (bmp24 * image, FILE * file);
+void bmp24_writePixelValue (bmp24 * image, int x, int y, FILE * file);
+void bmp24_writePixelData (bmp24 * image, FILE * file);
+
 
 #endif

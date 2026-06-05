@@ -14,8 +14,8 @@ typedef enum{
     bmp_24 = 2
 }image_type;
 
-void modifier_list(void * image, int type);
+void modifier_list(void * pointeur, int type);
 void sortir(int a);
-void actualiser(void * image);
+void actualiser(void * pointeur);
 
 #endif

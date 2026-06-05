@@ -1,4 +1,5 @@
 #include "image_8_bits.h"
+#include "memoire.h"
 
 bmp8 * bmp8_load_image(const char *filename) {
     if (filename == NULL){

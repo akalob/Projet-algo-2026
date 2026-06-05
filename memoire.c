@@ -1,14 +1,14 @@
 #include "memoire.h"
 
 typedef struct LIST{
-    void * image;
+    void * pointeur;
     int type;
     struct LIST * suivant;
 }list;
 
 static list *memoire_globale = NULL;
 
-void modifier_list(void * image, int type){
+void modifier_list(void * pointeur, int type){
     list * a = malloc(sizeof(list));
     if (a == NULL){
         fprintf(stderr, "Erreur d'allocation de mémoire dans modifier_list : %s\n", strerror(errno));
@@ -16,7 +16,7 @@ void modifier_list(void * image, int type){
     }
     a->suivant = memoire_globale;
     memoire_globale = a;
-    a->image = image;
+    a->pointeur = pointeur;
     a->type = type;
 }
 
@@ -28,7 +28,7 @@ void sortir(int a){
     while(1){
         temp = memoire_globale->suivant;
         if (memoire_globale->type == bmp_8){
-        bmp8_free_image(memoire_globale->image);
+        bmp8_free_image(memoire_globale->pointeur);
         }
         free(memoire_globale);
         memoire_globale = temp;
@@ -38,17 +38,17 @@ void sortir(int a){
     }
 }
 
-void actualiser(void * image){
+void actualiser(void * pointeur){
     if (memoire_globale == NULL){
-        errno = EIO;
+        errno = EINVAL;
         fprintf(stderr, "Tentative d'actualiser memoire_globale alors qu'elle est NULL dans actualiser: %s\n", strerror(errno));
         sortir(1);
     }
     list * temp = memoire_globale;
     list * previous = NULL;
-    while (temp->image != image){
+    while (temp->pointeur != pointeur){
         if (temp->suivant == NULL){
-            errno = EIO;
+            errno = ENOENT;
             fprintf(stderr, "Impossible de trouver le pointeur dans actualiser : %s\n", strerror(errno));
             sortir(1);
         }
@@ -56,13 +56,13 @@ void actualiser(void * image){
         temp = temp->suivant;
     }
     if (temp->type == bmp_8){
-        bmp8_free_image(image);
+        bmp8_free_image(pointeur);
     }
     else if (temp->type == bmp_24){
-        // je n'ai pas encore fais free_bmp_24
+        bmp24_free(pointeur);
     } 
     else {
-        errno = EIO;
+        errno = EINVAL;
         fprintf(stderr, "Erreur : pas de type dans actualiser : %s\n", strerror(errno));
         sortir(1);
     }
