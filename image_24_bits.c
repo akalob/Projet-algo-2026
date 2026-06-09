@@ -216,14 +216,14 @@ void bmp24_brightness (bmp24 * image, int value){
     }
 }
 
-pixel bmp24_convolution (bmp24 * image, int x, int y, float ** kernel, int kernelSize){
+pixel bmp24_convolution (bmp24 * image, int x, int y, float kernel [3][3], int kernelSize){
     if (image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur l'image est NULL dans bmp24_convolution : %s\n", strerror(errno));
         sortir(1);
     }
     int n = kernelSize/2;
-    if (x + n > image->width || x - n < 0 || y + n > image->height || y - n < 0){
+    if (x + n >= image->width || x - n < 0 || y + n >= image->height || y - n < 0){
         return image->data[y][x];
     }
     float valeur_b = 0;
@@ -250,23 +250,22 @@ void bmp24_apply_filter (bmp24 * image, int kernel){
         sortir(1);
     }
     int kernel_size = 3;
-    // Box Blur
-    float box_l0[] = {1.f/9, 1.f/9, 1.f/9}; float box_l1[] = {1.f/9, 1.f/9, 1.f/9}; float box_l2[] = {1.f/9, 1.f/9, 1.f/9};
-    float *k_box[] = {box_l0, box_l1, box_l2};
-    // Gaussian Blur
-    float g_l0[] = {1.f/16, 2.f/16, 1.f/16}; float g_l1[] = {2.f/16, 4.f/16, 2.f/16}; float g_l2[] = {1.f/16, 2.f/16, 1.f/16};
-    float *k_gauss[] = {g_l0, g_l1, g_l2};
-    // Outline
-    float o_l0[] = {-1.f, -1.f, -1.f}; float o_l1[] = {-1.f,  8.f, -1.f}; float o_l2[] = {-1.f, -1.f, -1.f};
-    float *k_outline[] = {o_l0, o_l1, o_l2};
-    // Emboss
-    float e_l0[] = {-2.f, -1.f,  0.f}; float e_l1[] = {-1.f,  1.f,  1.f}; float e_l2[] = { 0.f,  1.f,  2.f};
-    float *k_emboss[] = {e_l0, e_l1, e_l2};
-    // Sharpen
-    float s_l0[] = { 0.f, -1.f,  0.f}; float s_l1[] = {-1.f,  5.f, -1.f}; float s_l2[] = { 0.f, -1.f,  0.f};
-    float *k_sharpen[] = {s_l0, s_l1, s_l2};
-    //
-    float ** a = NULL;
+    float k_box[3][3] = {
+        {1.f/9, 1.f/9, 1.f/9}, {1.f/9, 1.f/9, 1.f/9}, {1.f/9, 1.f/9, 1.f/9}
+    };
+    float k_gauss[3][3] = {
+        {1.f/16, 2.f/16, 1.f/16}, {2.f/16, 4.f/16, 2.f/16}, {1.f/16, 2.f/16, 1.f/16}
+    };
+    float k_outline[3][3] = {
+        {-1.f, -1.f, -1.f}, {-1.f,  8.f, -1.f}, {-1.f, -1.f, -1.f}
+    };
+    float k_emboss[3][3] = {
+        {-2.f, -1.f,  0.f}, {-1.f,  1.f,  1.f}, { 0.f,  1.f,  2.f}
+    };
+    float k_sharpen[3][3] = {
+        { 0.f, -1.f,  0.f}, {-1.f,  5.f, -1.f}, { 0.f, -1.f,  0.f}
+    };
+    float (*a)[3] = NULL;
     if (kernel == boxBlur){
         a = k_box;
     }
@@ -277,17 +276,22 @@ void bmp24_apply_filter (bmp24 * image, int kernel){
         a = k_outline;
     }
     else if (kernel == sharpen){
-        a= k_sharpen;
+        a = k_sharpen;
     }
     else if (kernel == emboss){
         a = k_emboss;
     }
     else {
-    errno = EIO;
-    fprintf(stderr, "Erreur le kernel employé n'est pas valide dans bmp24_apply_filter : %s\n", strerror(errno));
-    sortir(1);
+        errno = EIO;
+        fprintf(stderr, "Erreur le kernel employé n'est pas valide dans bmp24_apply_filter : %s\n", strerror(errno));
+        sortir(1);
     }
+    
     pixel ** temp = bmp24_allocateDataPixels(image->width, image->height);
+    if (temp == NULL) {
+        fprintf(stderr, "Erreur d'allocation de temp dans bmp24_apply_filter\n");
+        sortir(1);
+    }
     for(int i = 0; i < image->height; i++){
         for (int j = 0; j < image->width; j++){
             temp[i][j] = bmp24_convolution(image, j, i, a, kernel_size);
@@ -298,7 +302,7 @@ void bmp24_apply_filter (bmp24 * image, int kernel){
             image->data[i][j] = temp[i][j];
         }
     }
-    actualiser(temp);
+    bmp24_freeDataPixels(temp, image->height);
 }
 
 bmp24 * bmp24_copy_image(bmp24 * image){
@@ -316,46 +320,4 @@ bmp24 * bmp24_copy_image(bmp24 * image){
     return copie;
 }
 
-void bmp24_printInfo(const bmp24 * image, const char * nom_variable) {
-    if (image == NULL) {
-        printf("\n========================================\n");
-        printf("  DÉBOGAGE : %s est NULL !\n", nom_variable);
-        printf("========================================\n");
-        return;
-    }
 
-    printf("\n========================================\n");
-    printf("  LOGS STRUCTURE BMP24 : %s\n", nom_variable);
-    printf("========================================\n");
-    
-    printf("--- VARIABLES STRUCTURE GENERALE ---\n");
-    printf("  - Adresse en mémoire : %p\n", (void*)image);
-    printf("  - Largeur (width)    : %d pixels\n", image->width);
-    printf("  - Hauteur (height)   : %d pixels\n", image->height);
-    printf("  - Profondeur (depth) : %d bits\n", image->colorDepth);
-    printf("  - Pointeur de données: %p\n", (void*)image->data);
-    if (image->data != NULL) {
-        printf("    * Ligne 0 (data[0]): %p\n", (void*)image->data[0]);
-    }
-
-    printf("\n--- BMP HEADER (14 octets) ---\n");
-    printf("  - type      (Magic Nb) : 0x%04X (Attendu: 0x4D42 pour 'BM')\n", image->header.type);
-    printf("  - size      (Fichier)  : %u octets\n", image->header.size);
-    printf("  - reserved1            : %u\n", image->header.reserved1);
-    printf("  - reserved2            : %u\n", image->header.reserved2);
-    printf("  - offset    (Data start): %u octets (Attendu: 54)\n", image->header.offset);
-
-    printf("\n--- BMP INFO HEADER (40 octets) ---\n");
-    printf("  - size      (Header)   : %u octets (Attendu: 40)\n", image->header_info.size);
-    printf("  - width     (Largeur)  : %d pixels\n", image->header_info.width);
-    printf("  - height    (Hauteur)  : %d pixels\n", image->header_info.height);
-    printf("  - planes               : %u (Attendu: 1)\n", image->header_info.planes);
-    printf("  - bits      (Prof. BMP): %u bits (Attendu: 24)\n", image->header_info.bits);
-    printf("  - compression          : %u (Attendu: 0 pour aucun)\n", image->header_info.compression);
-    printf("  - imagesize            : %u octets\n", image->header_info.imagesize);
-    printf("  - xresolution          : %d\n", image->header_info.xresolution);
-    printf("  - yresolution          : %d\n", image->header_info.yresolution);
-    printf("  - ncolors              : %u\n", image->header_info.ncolors);
-    printf("  - importantcolors      : %u\n", image->header_info.importantcolors);
-    printf("========================================\n\n");
-}

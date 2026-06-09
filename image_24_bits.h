@@ -85,9 +85,8 @@ void bmp24_negative (bmp24 * image);
 void bmp24_grayscale (bmp24 * image);
 void bmp24_brightness (bmp24 * image, int value);
 uint8_t equilibrage (int value);
-pixel bmp24_convolution (bmp24 * image, int x, int y, float ** kernel, int kernelSize);
+pixel bmp24_convolution (bmp24 * image, int x, int y, float kernel[3][3], int kernelSize);
 void bmp24_apply_filter (bmp24 * image, int kernel);
 bmp24 * bmp24_copy_image(bmp24 * image);
-void bmp24_printInfo(const bmp24 * image, const char * nom_variable);
 
 #endif

@@ -5,5 +5,6 @@
 #include "test.h"
 
 int main (void){
-    
+    test_ensemble_fonction_bmp24();
+    sortir(0);
 }
