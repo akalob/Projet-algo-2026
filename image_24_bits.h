@@ -39,26 +39,26 @@ uint8_t blue;
 
 
 typedef struct {
-uint16_t type;
-uint32_t size;
-uint16_t reserved1;
-uint16_t reserved2;
-uint32_t offset;
-} bmp_header;
+    uint16_t type;
+    uint32_t size;
+    uint16_t reserved1;
+    uint16_t reserved2;
+    uint32_t offset;
+} __attribute__((packed)) bmp_header; // <-- AJOUTÉ ICI
 
 typedef struct {
-uint32_t size;
-int32_t width;
-int32_t height;
-uint16_t planes;
-uint16_t bits;
-uint32_t compression;
-uint32_t imagesize;
-int32_t xresolution;
-int32_t yresolution;
-uint32_t ncolors;
-uint32_t importantcolors;
-} bmp_info;
+    uint32_t size;
+    int32_t width;
+    int32_t height;
+    uint16_t planes;
+    uint16_t bits;
+    uint32_t compression;
+    uint32_t imagesize;
+    int32_t xresolution;
+    int32_t yresolution;
+    uint32_t ncolors;
+    uint32_t importantcolors;
+} __attribute__((packed)) bmp_info; // <-- AJOUTÉ ICI
 
 typedef struct {
 bmp_header header;
@@ -87,5 +87,7 @@ void bmp24_brightness (bmp24 * image, int value);
 uint8_t equilibrage (int value);
 pixel bmp24_convolution (bmp24 * image, int x, int y, float ** kernel, int kernelSize);
 void bmp24_apply_filter (bmp24 * image, int kernel);
+bmp24 * bmp24_copy_image(bmp24 * image);
+void bmp24_printInfo(const bmp24 * image, const char * nom_variable);
 
 #endif

@@ -30,6 +30,12 @@ void sortir(int a){
         if (memoire_globale->type == bmp_8){
         bmp8_free_image(memoire_globale->pointeur);
         }
+        else if (memoire_globale->type == bmp_24){
+            bmp24_free(memoire_globale->pointeur);
+        }
+        else if (memoire_globale->type == simple){
+            free(memoire_globale->pointeur);
+        }
         free(memoire_globale);
         memoire_globale = temp;
         if (memoire_globale == NULL){
@@ -61,6 +67,9 @@ void actualiser(void * pointeur){
     else if (temp->type == bmp_24){
         bmp24_free(pointeur);
     } 
+    else if (temp->type == simple){
+        free(pointeur);
+    }
     else {
         errno = EINVAL;
         fprintf(stderr, "Erreur : pas de type dans actualiser : %s\n", strerror(errno));

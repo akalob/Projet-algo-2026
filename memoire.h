@@ -11,7 +11,8 @@
 
 typedef enum{
     bmp_8 = 1,
-    bmp_24 = 2
+    bmp_24 = 2,
+    simple = 3
 }image_type;
 
 void modifier_list(void * pointeur, int type);

@@ -219,7 +219,7 @@ void bmp8_threshold(bmp8 * image, int threshold){
     }
 }
 
-void bmp8_applyFilter(bmp8 * image, float ** kernel, int kernelSize){
+void bmp8_applyFilter(bmp8 * image, float kernel[3][3], int kernelSize){
     if (image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur : l'image est NULL dans bmp8_applyFilter : %s\n", strerror(errno));
@@ -233,7 +233,7 @@ void bmp8_applyFilter(bmp8 * image, float ** kernel, int kernelSize){
         fprintf(stderr, "Erreur d'allocation de memoire dans bmp_8_applyFilter : %s\n", strerror(errno));
         sortir(1);
     }
-    modifier_list(temp, bmp_8);
+    modifier_list(temp, simple);
     for (int i = n; i < image->height - n; i++){
         for (int j = n; j < image->width - n; j++){
             for (int k = -n; k <= n; k++){
@@ -259,6 +259,7 @@ void bmp8_applyFilter(bmp8 * image, float ** kernel, int kernelSize){
     actualiser(temp);
 }
 
+
 void bmp8_changement_image (bmp8 * image, int kernel){
     if (image == NULL){
         errno = EINVAL;
@@ -266,23 +267,25 @@ void bmp8_changement_image (bmp8 * image, int kernel){
         sortir(1);
     }
     int kernel_size = 3;
-    // Box Blur
-    float box_l0[] = {1.f/9, 1.f/9, 1.f/9}; float box_l1[] = {1.f/9, 1.f/9, 1.f/9}; float box_l2[] = {1.f/9, 1.f/9, 1.f/9};
-    float *k_box[] = {box_l0, box_l1, box_l2};
-    // Gaussian Blur
-    float g_l0[] = {1.f/16, 2.f/16, 1.f/16}; float g_l1[] = {2.f/16, 4.f/16, 2.f/16}; float g_l2[] = {1.f/16, 2.f/16, 1.f/16};
-    float *k_gauss[] = {g_l0, g_l1, g_l2};
-    // Outline
-    float o_l0[] = {-1.f, -1.f, -1.f}; float o_l1[] = {-1.f,  8.f, -1.f}; float o_l2[] = {-1.f, -1.f, -1.f};
-    float *k_outline[] = {o_l0, o_l1, o_l2};
-    // Emboss
-    float e_l0[] = {-2.f, -1.f,  0.f}; float e_l1[] = {-1.f,  1.f,  1.f}; float e_l2[] = { 0.f,  1.f,  2.f};
-    float *k_emboss[] = {e_l0, e_l1, e_l2};
-    // Sharpen
-    float s_l0[] = { 0.f, -1.f,  0.f}; float s_l1[] = {-1.f,  5.f, -1.f}; float s_l2[] = { 0.f, -1.f,  0.f};
-    float *k_sharpen[] = {s_l0, s_l1, s_l2};
-    //
-    float ** a = NULL;
+
+    float k_box[3][3] = {
+        {1.f/9, 1.f/9, 1.f/9}, {1.f/9, 1.f/9, 1.f/9}, {1.f/9, 1.f/9, 1.f/9}
+    };
+    float k_gauss[3][3] = {
+        {1.f/16, 2.f/16, 1.f/16}, {2.f/16, 4.f/16, 2.f/16}, {1.f/16, 2.f/16, 1.f/16}
+    };
+    float k_outline[3][3] = {
+        {-1.f, -1.f, -1.f}, {-1.f,  8.f, -1.f}, {-1.f, -1.f, -1.f}
+    };
+    float k_emboss[3][3] = {
+        {-2.f, -1.f,  0.f}, {-1.f,  1.f,  1.f}, { 0.f,  1.f,  2.f}
+    };
+    float k_sharpen[3][3] = {
+        { 0.f, -1.f,  0.f}, {-1.f,  5.f, -1.f}, { 0.f, -1.f,  0.f}
+    };
+    
+    float (*a)[3] = NULL;
+    
     if (kernel == boxBlur){
         a = k_box;
     }
@@ -299,9 +302,9 @@ void bmp8_changement_image (bmp8 * image, int kernel){
         a = k_emboss;
     }
     else {
-    errno = EIO;
-    fprintf(stderr, "Erreur le kernel employé n'est pas valide dans bmp8_changement_image : %s\n", strerror(errno));
-    sortir(1);
+        errno = EIO;
+        fprintf(stderr, "Erreur le kernel employé n'est pas valide dans bmp8_changement_image : %s\n", strerror(errno));
+        sortir(1);
     }
     bmp8_applyFilter(image, a, kernel_size);
 }

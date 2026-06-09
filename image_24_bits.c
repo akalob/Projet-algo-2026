@@ -114,9 +114,9 @@ void bmp24_writePixelValue (bmp24 * image, int x, int y, FILE * file){
 }
 
 void bmp24_writePixelData (bmp24 * image, FILE * file){
-    for (int i = 0; i < image->height; i++){
+    for (int i = image->height - 1; i >= 0; i--){
         for (int j = 0; j < image->width; j++){
-            bmp24_writePixelValue (image, j, i, file);
+            bmp24_writePixelValue(image, j, i, file);
         }
     }
 }
@@ -301,5 +301,61 @@ void bmp24_apply_filter (bmp24 * image, int kernel){
     actualiser(temp);
 }
 
+bmp24 * bmp24_copy_image(bmp24 * image){
+    if (image == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur l'image est nul dans bmp24_copy_image : %s\n", strerror(errno));
+        sortir(1);
+    }
+    bmp24 * copie = bmp24_allocate(image->width, image->height, image->colorDepth);
+    copie->header = image->header;
+    copie->header_info = image->header_info;
+    for (int i = 0; i < copie->height; i++){
+        memcpy(copie->data[i], image->data[i], image->width * sizeof(pixel));
+    }
+    return copie;
+}
 
+void bmp24_printInfo(const bmp24 * image, const char * nom_variable) {
+    if (image == NULL) {
+        printf("\n========================================\n");
+        printf("  DÉBOGAGE : %s est NULL !\n", nom_variable);
+        printf("========================================\n");
+        return;
+    }
 
+    printf("\n========================================\n");
+    printf("  LOGS STRUCTURE BMP24 : %s\n", nom_variable);
+    printf("========================================\n");
+    
+    printf("--- VARIABLES STRUCTURE GENERALE ---\n");
+    printf("  - Adresse en mémoire : %p\n", (void*)image);
+    printf("  - Largeur (width)    : %d pixels\n", image->width);
+    printf("  - Hauteur (height)   : %d pixels\n", image->height);
+    printf("  - Profondeur (depth) : %d bits\n", image->colorDepth);
+    printf("  - Pointeur de données: %p\n", (void*)image->data);
+    if (image->data != NULL) {
+        printf("    * Ligne 0 (data[0]): %p\n", (void*)image->data[0]);
+    }
+
+    printf("\n--- BMP HEADER (14 octets) ---\n");
+    printf("  - type      (Magic Nb) : 0x%04X (Attendu: 0x4D42 pour 'BM')\n", image->header.type);
+    printf("  - size      (Fichier)  : %u octets\n", image->header.size);
+    printf("  - reserved1            : %u\n", image->header.reserved1);
+    printf("  - reserved2            : %u\n", image->header.reserved2);
+    printf("  - offset    (Data start): %u octets (Attendu: 54)\n", image->header.offset);
+
+    printf("\n--- BMP INFO HEADER (40 octets) ---\n");
+    printf("  - size      (Header)   : %u octets (Attendu: 40)\n", image->header_info.size);
+    printf("  - width     (Largeur)  : %d pixels\n", image->header_info.width);
+    printf("  - height    (Hauteur)  : %d pixels\n", image->header_info.height);
+    printf("  - planes               : %u (Attendu: 1)\n", image->header_info.planes);
+    printf("  - bits      (Prof. BMP): %u bits (Attendu: 24)\n", image->header_info.bits);
+    printf("  - compression          : %u (Attendu: 0 pour aucun)\n", image->header_info.compression);
+    printf("  - imagesize            : %u octets\n", image->header_info.imagesize);
+    printf("  - xresolution          : %d\n", image->header_info.xresolution);
+    printf("  - yresolution          : %d\n", image->header_info.yresolution);
+    printf("  - ncolors              : %u\n", image->header_info.ncolors);
+    printf("  - importantcolors      : %u\n", image->header_info.importantcolors);
+    printf("========================================\n\n");
+}
