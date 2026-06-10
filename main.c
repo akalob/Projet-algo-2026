@@ -5,6 +5,5 @@
 #include "test.h"
 
 int main (void){
-    test_histogram_24bits();
-    sortir(0);
+    afficher_menu();
 }

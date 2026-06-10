@@ -20,7 +20,7 @@ bmp8 * bmp8_load_image(const char *filename) {
         fclose(fichier_1);
         sortir(1); // si la mémoire n'a pas pu être allouée, on retourne une erreur
     }
-    modifier_list(image, bmp_8);
+    modifier_list(image, bmp_8, 0, filename);
     size_t nbr_lu_header = fread(&(image->header), sizeof(image->header), 1, fichier_1); // 
     if (nbr_lu_header < 1){
         errno = EIO; // EIO signifie que l'entrée/sortie a échoué, mais dans ce cas, on peut l'utiliser pour dire que la lecture de l'en tête a échoué
@@ -127,7 +127,7 @@ void bmp8_save_image(const char *filename, bmp8 *image){
     fclose(fichier_1);
 }
 
-bmp8 *bmp8_copy_image(bmp8 *image){
+bmp8 *bmp8_copy_image(bmp8 *image, const char *name){
     if (image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur : l'image est NULL dans bmp8_copy_image : %s\n", strerror(errno));
@@ -145,6 +145,7 @@ bmp8 *bmp8_copy_image(bmp8 *image){
         sortir(1);
     }
     memcpy(copy->data, image->data, copy->data_size);
+    modifier_list(copy, bmp_8, 0, name);
     return copy;
 }
 
@@ -233,7 +234,7 @@ void bmp8_applyFilter(bmp8 * image, float kernel[3][3], int kernelSize){
         fprintf(stderr, "Erreur d'allocation de memoire dans bmp_8_applyFilter : %s\n", strerror(errno));
         sortir(1);
     }
-    modifier_list(temp, simple);
+    modifier_list(temp, simple, 0, NULL);
     for (int i = n; i < image->height - n; i++){
         for (int j = n; j < image->width - n; j++){
             for (int k = -n; k <= n; k++){
@@ -320,7 +321,7 @@ unsigned int * bmp8_computeHistogram(bmp8 * image){
         fprintf(stderr, "Erreur d'allocation de mémoire dans bmp8_computeHistogram : %s\n", strerror(errno));
         sortir(1);
     }
-    modifier_list(t, simple);
+    modifier_list(t, simple, 0, NULL);
     for (unsigned int i = 0; i < image->data_size; i++){
         t[image->data[i]]++;
     }
@@ -338,7 +339,7 @@ unsigned int * bmp8_computeCDF(unsigned int * hist){
         fprintf(stderr, "Erreur lors de l'allocation de mémoire dans bmp8_computeCDF : %s\n", strerror(errno));
         sortir(1);
     }
-    modifier_list(cdf, simple);
+    modifier_list(cdf, simple, 0, NULL);
     int total = 0;
     for (int i = 0; i < 256; i++){
         total += hist[i];

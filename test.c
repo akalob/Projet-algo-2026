@@ -2,7 +2,7 @@
 
 void fonction_principale_bmp8(void){
     bmp8 * image = bmp8_load_image("barbara_gray (1).bmp");
-    bmp8 * image2  = bmp8_copy_image(image);
+    bmp8 * image2  = bmp8_copy_image(image, "barbara_copie_brightness.bmp");
     bmp8_print_info(image);
     bmp8_brightness(image2, 200); 
     bmp8_save_image("barbara_copie_brightness.bmp", image2);
@@ -10,7 +10,7 @@ void fonction_principale_bmp8(void){
 
 void fonction_principale_bmp24(void){
     bmp24 * image24b = bmp24_loadImage("flowers_color.bmp");
-  bmp24 * image24b2 = bmp24_copy_image(image24b);
+  bmp24 * image24b2 = bmp24_copy_image(image24b, "copie_negative_flowers.bmp");
   bmp24_negative(image24b2);
   bmp24_saveImage(image24b2, "copie_negative_flowers.bmp");
 }
@@ -21,7 +21,7 @@ void affichage_erreur_copieImage_bmp24(void){
     bmp24_printInfo(imageOriginale, "imageOriginale");
 
     // 2. Copie et modification
-    bmp24 * imageCopie = bmp24_copy_image(imageOriginale);
+    bmp24 * imageCopie = bmp24_copy_image(imageOriginale, "imageCopie");
     bmp24_negative(imageCopie);
     bmp24_printInfo(imageCopie, "imageCopie");
 
@@ -49,7 +49,7 @@ void test_ensemble_des_fonctions_bmp8(void){
 
     // --- TRANSFORMATION 1 : NÉGATIF ---
     printf("[LOG] Application : Négatif...\n");
-    bmp8 *img_neg = bmp8_copy_image(img_origine);
+    bmp8 *img_neg = bmp8_copy_image(img_origine, "01_test_8bit_negative.bmp");
     if (img_neg != NULL) {
         bmp8_negative(img_neg);
         bmp8_save_image("01_test_8bit_negative.bmp", img_neg);
@@ -58,7 +58,7 @@ void test_ensemble_des_fonctions_bmp8(void){
 
     // --- TRANSFORMATION 2 : LUMINOSITÉ (Facile à valider) ---
     printf("\n[LOG] Application : Luminosité (+80)...\n");
-    bmp8 *img_lum = bmp8_copy_image(img_origine);
+    bmp8 *img_lum = bmp8_copy_image(img_origine, "02_test_8bit_brightness.bmp");
     if (img_lum != NULL) {
         bmp8_brightness(img_lum, 80); // +80 permet de voir directement si les blancs saturent proprement
         bmp8_save_image("02_test_8bit_brightness.bmp", img_lum);
@@ -67,7 +67,7 @@ void test_ensemble_des_fonctions_bmp8(void){
 
     // --- TRANSFORMATION 3 : SEUILLAGE (Le plus facile à checker) ---
     printf("\n[LOG] Application : Seuillage (Seuil strict à 128)...\n");
-    bmp8 *img_seuil = bmp8_copy_image(img_origine);
+    bmp8 *img_seuil = bmp8_copy_image(img_origine, "03_test_8bit_threshold.bmp");
     if (img_seuil != NULL) {
         bmp8_threshold(img_seuil, 128); // Moitié noir / Moitié blanc
         bmp8_save_image("03_test_8bit_threshold.bmp", img_seuil);
@@ -92,7 +92,7 @@ void test_ensemble_des_fonctions_bmp8(void){
     int nb_filtres = sizeof(filtres) / sizeof(filtres[0]);
 
     for (int i = 0; i < nb_filtres; i++) {
-        bmp8 *img_filtree = bmp8_copy_image(img_origine);
+        bmp8 *img_filtree = bmp8_copy_image(img_origine, filtres[i].fichier_sortie);
         if (img_filtree == NULL) continue;
 
         bmp8_changement_image(img_filtree, filtres[i].id);
@@ -168,7 +168,7 @@ void test_ensemble_fonction_bmp24(void) {
 
     // --- TEST 1 : NÉGATIF ---
     printf("[LOG] Application : Négatif...\n");
-    bmp24 *img_neg = bmp24_copy_image(img_origine);
+    bmp24 *img_neg = bmp24_copy_image(img_origine, "01_test_24bit_negative.bmp");
     if (img_neg != NULL) {
         bmp24_negative(img_neg);
         bmp24_saveImage(img_neg, "01_test_24bit_negative.bmp");
@@ -177,7 +177,7 @@ void test_ensemble_fonction_bmp24(void) {
 
     // --- TEST 2 : NIVEAUX DE GRIS (GRAYSCALE) ---
     printf("\n[LOG] Application : Grayscale (Niveaux de gris)...\n");
-    bmp24 *img_gray = bmp24_copy_image(img_origine);
+    bmp24 *img_gray = bmp24_copy_image(img_origine, "02_test_24bit_grayscale.bmp");
     if (img_gray != NULL) {
         bmp24_grayscale(img_gray);
         bmp24_saveImage(img_gray, "02_test_24bit_grayscale.bmp");
@@ -186,7 +186,7 @@ void test_ensemble_fonction_bmp24(void) {
 
     // --- TEST 3 : LUMINOSITÉ (+80) ---
     printf("\n[LOG] Application : Luminosité (+80)...\n");
-    bmp24 *img_lum = bmp24_copy_image(img_origine);
+    bmp24 *img_lum = bmp24_copy_image(img_origine, "03_test_24bit_brightness.bmp");
     if (img_lum != NULL) {
         bmp24_brightness(img_lum, 80);
         bmp24_saveImage(img_lum, "03_test_24bit_brightness.bmp");
@@ -214,7 +214,7 @@ void test_ensemble_fonction_bmp24(void) {
     for (int i = 0; i < nb_filtres; i++) {
         printf("  -> Filtrage en cours : %s...\n", filtres[i].nom);
         
-        bmp24 *img_filtree = bmp24_copy_image(img_origine);
+        bmp24 *img_filtree = bmp24_copy_image(img_origine, filtres[i].fichier_sortie);
         if (img_filtree == NULL) continue;
 
         // Appel de ta fonction globale de filtrage
@@ -264,7 +264,7 @@ void test_histogram_8bits(void){
     print_histogram_info(image, "original");
 
     // --- Negative ---
-    bmp8 *copie_neg = bmp8_copy_image(image);
+    bmp8 *copie_neg = bmp8_copy_image(image, "01_negative.bmp");
     bmp8_negative(copie_neg);
     bmp8_save_image("01_negative.bmp", copie_neg);
     print_histogram_info(copie_neg, "negative");
@@ -279,7 +279,7 @@ void test_histogram_8bits(void){
     actualiser(copie_neg);
 
     // --- Brightness ---
-    bmp8 *copie_bright = bmp8_copy_image(image);
+    bmp8 *copie_bright = bmp8_copy_image(image, "03_brightness.bmp");
     bmp8_brightness(copie_bright, 50);
     bmp8_save_image("03_brightness.bmp", copie_bright);
     print_histogram_info(copie_bright, "brightness");
@@ -308,7 +308,7 @@ void test_histogram_24bits(void){
     print_histogram_info_24(image, "original");
 
     // --- Negative ---
-    bmp24 *copie_neg = bmp24_copy_image(image);
+    bmp24 *copie_neg = bmp24_copy_image(image, "05_negative.bmp");
     bmp24_negative(copie_neg);
     bmp24_saveImage(copie_neg, "05_negative.bmp");
     print_histogram_info_24(copie_neg, "negative");
@@ -319,7 +319,7 @@ void test_histogram_24bits(void){
     actualiser(copie_neg);
 
     // --- Brightness ---
-    bmp24 *copie_bright = bmp24_copy_image(image);
+    bmp24 *copie_bright = bmp24_copy_image(image, "07_brightness.bmp");
     bmp24_brightness(copie_bright, 50);
     bmp24_saveImage(copie_bright, "07_brightness.bmp");
     print_histogram_info_24(copie_bright, "brightness");

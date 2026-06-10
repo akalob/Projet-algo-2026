@@ -1,14 +1,8 @@
 #include "memoire.h"
 
-typedef struct LIST{
-    void * pointeur;
-    int type;
-    struct LIST * suivant;
-}list;
-
 static list *memoire_globale = NULL;
 
-void modifier_list(void * pointeur, int type){
+void modifier_list(void * pointeur, int type, int height, const char *name){
     list * a = malloc(sizeof(list));
     if (a == NULL){
         fprintf(stderr, "Erreur d'allocation de mémoire dans modifier_list : %s\n", strerror(errno));
@@ -18,6 +12,18 @@ void modifier_list(void * pointeur, int type){
     memoire_globale = a;
     a->pointeur = pointeur;
     a->type = type;
+    if (name != NULL){
+        a->nom = malloc((strlen(name) + 1) *sizeof(char));
+        if (a->nom == NULL){
+            fprintf(stderr, "Erreur d'allocation de mémoire dans modifier_list : %s\n", strerror(errno));
+            sortir(1);
+        }
+        strcpy(a->nom, name);
+    }
+    else{
+        a->nom = NULL;
+    }
+    a->height = height;
 }
 
 void sortir(int a){
@@ -27,6 +33,7 @@ void sortir(int a){
     list * temp;
     while(1){
         temp = memoire_globale->suivant;
+        free(memoire_globale->nom);
         if (memoire_globale->type == bmp_8){
         bmp8_free_image(memoire_globale->pointeur);
         }
@@ -59,6 +66,7 @@ void actualiser(void * pointeur){
         previous = temp;
         temp = temp->suivant;
     }
+    free(temp->nom);
     if (temp->type == bmp_8){
         bmp8_free_image(pointeur);
     }
@@ -67,6 +75,12 @@ void actualiser(void * pointeur){
     } 
     else if (temp->type == simple){
         free(pointeur);
+    }
+    else if(temp->type == data_pixel){
+        bmp24_freeDataPixels(pointeur, temp->height);
+    }
+    else if(temp->type == data_YUV){
+        bmp24_freeDataPixels((pixel **) pointeur, temp->height);
     }
     else {
         errno = EINVAL;
@@ -82,4 +96,23 @@ void actualiser(void * pointeur){
     }
     free(temp);
     temp = NULL;
+}
+
+list * recherche(char *name){
+    if (name == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur le pointeur est NULL dans recherche : %s\n", strerror(errno));
+        sortir(1);
+    }
+    if (memoire_globale == NULL){
+        return NULL;
+    }
+    list * temp = memoire_globale;
+    while(temp->nom == NULL || strcmp(temp->nom, name) != 0){
+        if (temp->suivant == NULL){
+            return NULL;
+        }
+        temp = temp->suivant;
+    }
+    return temp;
 }

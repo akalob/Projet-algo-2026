@@ -12,11 +12,22 @@
 typedef enum{
     bmp_8 = 1,
     bmp_24 = 2,
-    simple = 3
+    simple = 3,
+    data_pixel = 4,
+    data_YUV = 5
 }image_type;
 
-void modifier_list(void * pointeur, int type);
+typedef struct LIST{
+    void * pointeur;
+    int type;
+    int height;
+    char* nom;
+    struct LIST * suivant;
+}list;
+
+void modifier_list(void * pointeur, int type, int height, const char *name);
 void sortir(int a);
 void actualiser(void * pointeur);
+list * recherche (char *name);
 
 #endif

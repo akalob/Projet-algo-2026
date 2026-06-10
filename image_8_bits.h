@@ -28,7 +28,7 @@ typedef struct bmp8{
 
 bmp8 *bmp8_load_image(const char *filename); 
 void bmp8_save_image(const char *filename, bmp8 *image); 
-bmp8 *bmp8_copy_image(bmp8 *image); 
+bmp8 *bmp8_copy_image(bmp8 *image, const char *name); 
 void bmp8_free_image(bmp8 *image); 
 void bmp8_print_info(bmp8 *image); 
 void bmp8_negative(bmp8 * image); 

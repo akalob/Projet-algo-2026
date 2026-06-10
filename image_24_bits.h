@@ -94,7 +94,7 @@ void bmp24_brightness (bmp24 * image, int value);
 uint8_t equilibrage (int value);
 pixel bmp24_convolution (bmp24 * image, int x, int y, float kernel[3][3], int kernelSize);
 void bmp24_apply_filter (bmp24 * image, int kernel);
-bmp24 * bmp24_copy_image(bmp24 * image);
+bmp24 * bmp24_copy_image(bmp24 * image, const char *name);
 //Histogrammes 
 void bmp24_equalize(bmp24 * image);
 yuv ** bmp24_allocateDataYUV(int width, int height);

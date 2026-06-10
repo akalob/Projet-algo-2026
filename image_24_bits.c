@@ -18,6 +18,7 @@ pixel ** bmp24_allocateDataPixels (int width, int height){
             sortir(1);
         }
     }
+    modifier_list(p, data_pixel, height, NULL);
     return p;
 }
 
@@ -27,8 +28,10 @@ void bmp24_freeDataPixels (pixel ** pixels, int height){
     }
     for (int i = 0; i < height; i++){
         free(pixels[i]);
+        pixels[i] = NULL;
     }
     free(pixels);
+    pixels = NULL;
 }
 
 bmp24 * bmp24_allocate (int width, int height, int colorDepth){
@@ -37,7 +40,6 @@ bmp24 * bmp24_allocate (int width, int height, int colorDepth){
         fprintf(stderr, "Erreur d'allocation de mémoire dans bmp24_allocate : %s\n", strerror(errno));
         sortir(1);
     }
-    modifier_list(image, bmp_24);
     image->data = bmp24_allocateDataPixels(width, height);
     image->width = width;
     image->height = height;
@@ -137,6 +139,7 @@ bmp24 * bmp24_loadImage (const char * filename){
     file_rawRead(BITMAP_HEIGHT, &image_1.height, sizeof(image_1.height), 1, fichier_1);
     file_rawRead(BITMAP_DEPTH, &image_1.colorDepth, sizeof(image_1.colorDepth), 1, fichier_1);
     bmp24 * image = bmp24_allocate(image_1.width, image_1.height, image_1.colorDepth);
+    modifier_list(image, bmp_24, 0, filename);
     file_rawRead(BITMAP_MAGIC, &image->header, HEADER_SIZE, 1, fichier_1);
     file_rawRead(BITMAP_INFO, &image->header_info, INFO_SIZE, 1, fichier_1);
     bmp24_readPixelData(image, fichier_1);
@@ -305,7 +308,7 @@ void bmp24_apply_filter (bmp24 * image, int kernel){
     bmp24_freeDataPixels(temp, image->height);
 }
 
-bmp24 * bmp24_copy_image(bmp24 * image){
+bmp24 * bmp24_copy_image(bmp24 * image, const char *name){
     if (image == NULL){
         errno = EINVAL;
         fprintf(stderr, "Erreur l'image est nul dans bmp24_copy_image : %s\n", strerror(errno));
@@ -317,6 +320,7 @@ bmp24 * bmp24_copy_image(bmp24 * image){
     for (int i = 0; i < copie->height; i++){
         memcpy(copie->data[i], image->data[i], image->width * sizeof(pixel));
     }
+    modifier_list(copie, bmp_24, 0, name);
     return copie;
 }
 
@@ -337,6 +341,7 @@ yuv ** bmp24_allocateDataYUV(int width, int height){
             sortir(1);
         }
     }
+    modifier_list(p, data_YUV, height, NULL);
     return p;
 }
 
@@ -352,7 +357,7 @@ void bmp24_equalize(bmp24 * image){
         fprintf(stderr, "Erreur d'allocation de mémoire dans bmp24_equalize : %s\n", strerror(errno));
         sortir(1);
     }
-    modifier_list(hist, simple);
+    modifier_list(hist, simple, 0, NULL);
     for (int i = 0; i < image->height; i++){
         for (int j = 0; j < image->width; j++){
             t[i][j].y =  0.299 * image->data[i][j].red + 0.587 * image->data[i][j].green + 0.114 * image->data[i][j].blue;
@@ -376,6 +381,6 @@ void bmp24_equalize(bmp24 * image){
             image->data[i][j].blue = equilibrage(t[i][j].y + 2.03211 * t[i][j].u);
         }
     }
-    bmp24_freeDataPixels((pixel **)t, image->height);
+    actualiser(t);
 }
 

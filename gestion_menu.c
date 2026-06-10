@@ -1,27 +1,368 @@
 #include "gestion_menu.h"
+int somme = 0;
+#define n1 5
+#define n2 6
 
-//affichage du menu
-int afficher_menu(void) {
-    printf("Veuillez choisir une option : \n");   // \n sert à sauter une ligne
-    printf("\t1. Ouvrir une image\n");   // \t sert à faire une tabulation
-    printf("\t2. Sauvegarder une image\n");
-    printf("\t3. Appliquer un filtre\n");
-    printf("\t4. Afficher les informations de l'image\n");
-    printf("\t5. Quitter\n");
-    int a = 0;
-    scanf("%d", &a);
-    if (a > 0 && a < 6) {
-            printf(">>> Votre choix : %d\n", a);
-            attendre(1);
-            return a;
+void afficher_menu(void)
+{
+    somme++;
+    if (somme == 40)
+    {
+        fprintf(stdout, "Veuillez relancer le programme\n");
+        sortir(0);
+    }
+    int result = 0;
+    while (result < 1 || result > 6)
+    {
+        fprintf(stdout, "Veuillez choisir une option : \n");
+        fprintf(stdout, "\t1. Ouvrir une image\n");
+        fprintf(stdout, "\t2. Sauvegarder une image\n");
+        fprintf(stdout, "\t3. Appliquer un filtre\n");
+        fprintf(stdout, "\t4. Afficher les informations de l'image\n");
+        fprintf(stdout, "\t5. Copier image\n");
+        fprintf(stdout, "\t6. Quitter\n");
+        scanf("%d", &result);
+        getchar();
+        if (result > 0 && result < 7)
+        {
+            fprintf(stdout, ">>> Votre choix : %d\n", result);
+            attendre(500);
+            gestion_sous_menu(result);
+            sortir(0);
         }
-    printf("Choix invalide\n");
-    attendre(2);
-    return 0;
+        fprintf(stdout, "Choix invalide\n");
+        attendre(1000);
+    }
+    sortir(0);
 }
 
-//attendre le nombre de seconde demandé
-void attendre(time_t temps) { // time_t plutôt que int car time_t est plus grand
-    time_t debut = time(NULL); //time(NULL) prend le temps à l'instant t en seconde), c'est dans la librairie time.h
-    while(time(NULL) - debut < temps){}
+void charger_image(void)
+{
+    char s[100];
+    fprintf(stdout, "Chemin du fichier : ");
+    fgets(s, sizeof(s), stdin);
+    s[strcspn(s, "\n")] = '\0';
+    for (int i = 0; s[i] != '\0'; i++)
+    {
+        s[i] = tolower(s[i]);
+    }
+    char *s1[n1] = {"barbara_gray", "barbara_gray.bmp", "barbara", "gris", "gray"};
+    char *s2[n2] = {"flowers_color", "flowers_color.bmp", "flower", "color", "couleur", "fleur"};
+    bmp8 *image = NULL;
+    for (int i = 0; i < n1; i++)
+    {
+        if (0 == strcmp(s1[i], s))
+        {
+            list *fichier = recherche("barbara_gray.bmp");
+            if (fichier != NULL)
+            {
+                fprintf(stdout, "Image deja charger \n");
+                afficher_menu();
+            }
+            bmp8_load_image("barbara_gray.bmp");
+            fprintf(stdout, "Image chargee avec succes !\n");
+            list * fichier_1 = recherche("barbara_gray.bmp");
+            fprintf(stdout, "Chemin : %s\n", fichier_1->nom);
+            attendre(1000);
+            afficher_menu();
+        }
+    }
+    for (int i = 0; i < n2; i++)
+    {
+        if (0 == strcmp(s2[i], s))
+        {
+            list *fichier = recherche("flowers_color.bmp");
+            if (fichier != NULL)
+            {
+                fprintf(stdout, "Image deja charger \n");
+                afficher_menu();
+            }
+            bmp24_loadImage("flowers_color.bmp");
+            fprintf(stdout, "Image chargee avec succes !\n");
+            list * fichier_1 = recherche("flowers_color.bmp");
+            fprintf(stdout, "Chemin : %s\n", fichier_1->nom);
+            attendre(1000);
+            afficher_menu();
+        }
+    }
+    fprintf(stdout, "Choix invalide\n");
+    attendre(1000);
+    afficher_menu();
+}
+
+void sauvegarder_image(void)
+{
+    char s[100];
+    fprintf(stdout, "Chemin du fichier : ");
+    fgets(s, sizeof(s), stdin);
+    s[strcspn(s, "\n")] = '\0';
+    list *fichier = recherche(s);
+    if (fichier == NULL)
+    {
+        fprintf(stdout, "Nom du fichier introuvable\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    if (fichier->type == bmp_8)
+    {
+        bmp8_save_image(s, fichier->pointeur);
+        fprintf(stdout, "Image sauvegardee avec succes !\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    else if (fichier->type == bmp_24)
+    {
+        bmp24_saveImage(fichier->pointeur, s);
+        fprintf(stdout, "Image sauvegardee avec succes !\n");
+        attendre(1000);
+        afficher_menu();
+    }
+}
+
+void appliquer_filtre(void)
+{
+    fprintf(stdout, "Choisissez sur quelle image appliquee le filtre : ");
+    char s[100];
+    fgets(s, sizeof(s), stdin);
+    s[strcspn(s, "\n")] = '\0';
+    list *fichier = recherche(s);
+    if (fichier == NULL)
+    {
+        fprintf(stdout, "Nom du fichier introuvable\n");
+        attendre(1);
+        afficher_menu();
+    }
+    fprintf(stdout, "Veuillez choisir un filtre :");
+    fprintf(stdout, "\n\t1. Negatif\n");
+    fprintf(stdout, "\t2. Luminosite\n");
+    fprintf(stdout, "\t3. Binarisation\n");
+    fprintf(stdout, "\t4. Flou\n");
+    fprintf(stdout, "\t5. Flou gaussien\n");
+    fprintf(stdout, "\t6. Nettete\n");
+    fprintf(stdout, "\t7. Contours\n");
+    fprintf(stdout, "\t8. Relief\n");
+    fprintf(stdout, "\t9. Retourner au menu precedent\n");
+    int choix = 0;
+    scanf("%d", &choix);
+    getchar();
+    if (choix > 0 && choix < 10)
+    {
+        fprintf(stdout, ">>> Votre choix : %d\n", choix);
+        if (choix == 9)
+        {
+            attendre(500);
+            afficher_menu();
+        }
+        if (choix == 1)
+        {
+            if (fichier->type == bmp_8)
+            {
+                bmp8_negative(fichier->pointeur);
+                fprintf(stdout, "Filtre applique avec succes !\n");
+                attendre(1000);
+                afficher_menu();
+            }
+            bmp24_negative(fichier->pointeur);
+            fprintf(stdout, "Filtre applique avec succes !\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (choix == 2)
+        {
+            int value = 0;
+            fprintf(stdout, "Choisissez une valeur entre 0 et 255: ");
+            scanf("%d", &value);
+            if (fichier->type == bmp_8)
+            {
+                bmp8_brightness(fichier->pointeur, value);
+                fprintf(stdout, "Filtre applique avec succes !\n");
+                attendre(1000);
+                afficher_menu();
+            }
+            bmp24_brightness(fichier->pointeur, value);
+            fprintf(stdout, "Filtre applique avec succes !\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (choix == 3)
+        {
+            int value = 0;
+            fprintf(stdout, "Choisissez une valeur entre 0 et 255: ");
+            scanf("%d", &value);
+            if (fichier->type == bmp_8)
+            {
+                bmp8_threshold(fichier->pointeur, value);
+                fprintf(stdout, "Filtre applique avec succes !\n");
+                attendre(1000);
+                afficher_menu();
+            }
+            fprintf(stdout, "Il n'y a pas de binarisation pour les images 24 bits\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (choix == 4)
+        {
+            if (fichier->type == bmp_8)
+            {
+                bmp8_changement_image(fichier->pointeur, boxBlur);
+                fprintf(stdout, "Filtre applique avec succes !\n");
+                attendre(1000);
+                afficher_menu();
+            }
+            bmp24_apply_filter(fichier->pointeur, boxBlur);
+            fprintf(stdout, "Filtre applique avec succes !\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (choix == 5)
+        {
+            if (fichier->type == bmp_8)
+            {
+                bmp8_changement_image(fichier->pointeur, gaussianBlur);
+                fprintf(stdout, "Filtre applique avec succes !\n");
+                attendre(1000);
+                afficher_menu();
+            }
+            bmp24_apply_filter(fichier->pointeur, gaussianBlur);
+            fprintf(stdout, "Filtre applique avec succes !\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (choix == 6)
+        {
+            if (fichier->type == bmp_8)
+            {
+                bmp8_changement_image(fichier->pointeur, sharpen);
+                fprintf(stdout, "Filtre applique avec succes !\n");
+                attendre(1000);
+                afficher_menu();
+            }
+            bmp24_apply_filter(fichier->pointeur, sharpen);
+            fprintf(stdout, "Filtre applique avec succes !\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (choix == 7)
+        {
+            if (fichier->type == bmp_8)
+            {
+                bmp8_changement_image(fichier->pointeur, outline);
+                fprintf(stdout, "Filtre applique avec succes !\n");
+                attendre(1000);
+                afficher_menu();
+            }
+            bmp24_apply_filter(fichier->pointeur, outline);
+            fprintf(stdout, "Filtre applique avec succes !\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (choix == 8)
+        {
+            if (fichier->type == bmp_8)
+            {
+                bmp8_changement_image(fichier->pointeur, emboss);
+                fprintf(stdout, "Filtre applique avec succes !\n");
+                attendre(1000);
+                afficher_menu();
+            }
+            bmp24_apply_filter(fichier->pointeur, emboss);
+            fprintf(stdout, "Filtre applique avec succes !\n");
+            attendre(1000);
+            afficher_menu();
+        }
+    }
+}
+
+void afficher_info(void)
+{
+    fprintf(stdout, "Choisissez une image pour les information :");
+    char s[100];
+    fgets(s, sizeof(s), stdin);
+    s[strcspn(s, "\n")] = '\0';
+    list *fichier = recherche(s);
+    if (fichier == NULL)
+    {
+        fprintf(stdout, "Fichier introuvable\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    if (fichier->type != bmp_8)
+    {
+        fprintf(stdout, "Acces aux informations limite aux fichier de type 8 bits\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    bmp8_print_info(fichier->pointeur);
+    attendre(1000);
+    fprintf(stdout, "Appuyer sur entrer pour continuer ...\n");
+    getchar();
+    afficher_menu();
+}
+
+void copier_image(void){
+    fprintf(stdout, "Chemin de l'image a copier : ");
+    char s[100];
+    fgets(s, sizeof(s), stdin);
+    s[strcspn(s, "\n")] = '\0';
+    list * fichier = recherche(s);
+    if (fichier == NULL){
+        fprintf(stdout, "Fichier introuvable\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    fprintf(stdout, "Choisissez un nom different de l'original :");
+    char d[100];
+    fgets(d, sizeof(d), stdin);
+    d[strcspn(d, "\n")] = '\0';
+    if (0 == strcmp(s, d)){
+        fprintf(stdout, "Les deux noms sont identiques\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    if (fichier->type == bmp_8){
+        bmp8_copy_image(fichier->pointeur, d);
+        fprintf(stdout, "Image copiee avec succes !\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    bmp24_copy_image(fichier->pointeur, d);
+    fprintf(stdout, "Image copiee avec succes !\n");
+    attendre(1000);
+    afficher_menu();
+}
+
+void gestion_sous_menu(int result)
+{
+    if (result == 1)
+    {
+        charger_image();
+    }
+    else if (result == 2)
+    {
+        sauvegarder_image();
+    }
+    else if (result == 3)
+    {
+        appliquer_filtre();
+    }
+    else if (result == 4)
+    {
+        afficher_info();
+    }
+    else if (result == 5)
+    {
+        copier_image();
+    }
+    else if (result == 6){
+        sortir(0);
+    }
+    afficher_menu();
+}
+
+void attendre(clock_t ms)
+{
+    clock_t debut = clock();
+    while ((clock() - debut) < ms * CLOCKS_PER_SEC / 1000)
+    {
+    }
 }
