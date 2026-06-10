@@ -229,3 +229,125 @@ void test_ensemble_fonction_bmp24(void) {
     printf("  🎉 FIN DES TESTS BMP24. Fichiers de contrôle prêts !\n");
     printf("==================================================\n");
 }
+
+void print_histogram_info(bmp8 *image, const char *label){
+    unsigned int *hist = bmp8_computeHistogram(image);
+    if (hist == NULL) return;
+
+    int min_val = -1;
+    int max_val = -1;
+    double moyenne = 0;
+    int total = 0;
+
+    for (int i = 0; i < 256; i++){
+        if (hist[i] > 0){
+            if (min_val == -1) min_val = i;
+            max_val = i;
+            moyenne += i * hist[i];
+            total += hist[i];
+        }
+    }
+    moyenne /= total;
+
+    printf("[%s] min=%d | max=%d | moyenne=%.2f\n", label, min_val, max_val, moyenne);
+    actualiser(hist);
+}
+
+void test_histogram_8bits(void){
+    printf("=== Test histogramme 8 bits ===\n");
+
+    bmp8 *image = bmp8_load_image("barbara_gray.bmp");
+    if (image == NULL){
+        printf("Erreur chargement image\n");
+        return;
+    }
+    print_histogram_info(image, "original");
+
+    // --- Negative ---
+    bmp8 *copie_neg = bmp8_copy_image(image);
+    bmp8_negative(copie_neg);
+    bmp8_save_image("01_negative.bmp", copie_neg);
+    print_histogram_info(copie_neg, "negative");
+
+    unsigned int *hist_neg = bmp8_computeHistogram(copie_neg);
+    unsigned int *cdf_neg = bmp8_computeCDF(hist_neg);
+    actualiser(hist_neg);
+    bmp8_equalize(copie_neg, cdf_neg);
+    actualiser(cdf_neg);
+    bmp8_save_image("02_negative_equalized.bmp", copie_neg);
+    print_histogram_info(copie_neg, "negative equalized");
+    actualiser(copie_neg);
+
+    // --- Brightness ---
+    bmp8 *copie_bright = bmp8_copy_image(image);
+    bmp8_brightness(copie_bright, 50);
+    bmp8_save_image("03_brightness.bmp", copie_bright);
+    print_histogram_info(copie_bright, "brightness");
+
+    unsigned int *hist_bright = bmp8_computeHistogram(copie_bright);
+    unsigned int *cdf_bright = bmp8_computeCDF(hist_bright);
+    actualiser(hist_bright);
+    bmp8_equalize(copie_bright, cdf_bright);
+    actualiser(cdf_bright);
+    bmp8_save_image("04_brightness_equalized.bmp", copie_bright);
+    print_histogram_info(copie_bright, "brightness equalized");
+    actualiser(copie_bright);
+
+    actualiser(image);
+    printf("=== Fin test histogramme 8 bits ===\n");
+}
+
+void test_histogram_24bits(void){
+    printf("=== Test histogramme 24 bits ===\n");
+
+    bmp24 *image = bmp24_loadImage("flowers_color.bmp");
+    if (image == NULL){
+        printf("Erreur chargement image\n");
+        return;
+    }
+    print_histogram_info_24(image, "original");
+
+    // --- Negative ---
+    bmp24 *copie_neg = bmp24_copy_image(image);
+    bmp24_negative(copie_neg);
+    bmp24_saveImage(copie_neg, "05_negative.bmp");
+    print_histogram_info_24(copie_neg, "negative");
+
+    bmp24_equalize(copie_neg);
+    bmp24_saveImage(copie_neg, "06_negative_equalized.bmp");
+    print_histogram_info_24(copie_neg, "negative equalized");
+    actualiser(copie_neg);
+
+    // --- Brightness ---
+    bmp24 *copie_bright = bmp24_copy_image(image);
+    bmp24_brightness(copie_bright, 50);
+    bmp24_saveImage(copie_bright, "07_brightness.bmp");
+    print_histogram_info_24(copie_bright, "brightness");
+
+    bmp24_equalize(copie_bright);
+    bmp24_saveImage(copie_bright, "08_brightness_equalized.bmp");
+    print_histogram_info_24(copie_bright, "brightness equalized");
+    actualiser(copie_bright);
+
+    actualiser(image);
+    printf("=== Fin test histogramme 24 bits ===\n");
+}
+
+void print_histogram_info_24(bmp24 *image, const char *label){
+    int min_val = -1;
+    int max_val = -1;
+    double moyenne = 0;
+    int total = image->width * image->height;
+
+    for (int i = 0; i < image->height; i++){
+        for (int j = 0; j < image->width; j++){
+            int y = (int)(0.299 * image->data[i][j].red + 0.587 * image->data[i][j].green + 0.114 * image->data[i][j].blue);
+            if (min_val == -1 || y < min_val) min_val = y;
+            if (y > max_val) max_val = y;
+            moyenne += y;
+        }
+    }
+    moyenne /= total;
+
+    printf("[%s] min=%d | max=%d | moyenne=%.2f\n", label, min_val, max_val, moyenne);
+}

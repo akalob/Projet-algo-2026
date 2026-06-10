@@ -308,3 +308,75 @@ void bmp8_changement_image (bmp8 * image, int kernel){
     }
     bmp8_applyFilter(image, a, kernel_size);
 }
+
+unsigned int * bmp8_computeHistogram(bmp8 * image){
+    if (image == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur l'image est NULL dans bmp8_computeHistogram : %s\n", strerror(errno));
+        sortir(1);
+    }
+    unsigned int * t = calloc(256, sizeof(unsigned int));
+    if (t == NULL){
+        fprintf(stderr, "Erreur d'allocation de mémoire dans bmp8_computeHistogram : %s\n", strerror(errno));
+        sortir(1);
+    }
+    modifier_list(t, simple);
+    for (unsigned int i = 0; i < image->data_size; i++){
+        t[image->data[i]]++;
+    }
+    return t;
+}
+
+unsigned int * bmp8_computeCDF(unsigned int * hist){
+    if (hist == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur le pointeur est vide dans bmp8_computeCDF : %s\n", strerror(errno));
+        sortir(1);
+    }
+    unsigned int * cdf = malloc(256 * sizeof(unsigned int));
+    if (cdf == NULL){
+        fprintf(stderr, "Erreur lors de l'allocation de mémoire dans bmp8_computeCDF : %s\n", strerror(errno));
+        sortir(1);
+    }
+    modifier_list(cdf, simple);
+    int total = 0;
+    for (int i = 0; i < 256; i++){
+        total += hist[i];
+        cdf[i] = total;
+    }
+    int min = 0;
+    while (cdf[min] == 0){
+        min++;
+    }
+    min = cdf[min];
+    for (int i = 0; i < 256; i++){
+        cdf[i] = round((double)((cdf[i] - min) * 255) / (total - min));
+    }
+    return cdf;
+}
+
+void bmp8_equalize(bmp8 * image, unsigned int * hist_eq){
+    if (image == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur l'image est NULL dans bmp8_equalize : %s\n", strerror(errno));
+        sortir(1);
+    }
+    if (hist_eq == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur l'histogramme est NULL dans bmp8_equalize : %s\n", strerror(errno));
+        sortir(1);
+    }
+    int temp;
+    for (int i = 0; i < image->data_size; i++){
+        if (hist_eq[image->data[i]] > 255){
+            temp = 255;
+        }
+        else if (hist_eq[image->data[i]] < 0){
+            temp = 0;
+        }
+        else {
+            temp =  hist_eq[image->data[i]];
+        }
+        image->data[i] = temp;
+    }
+}

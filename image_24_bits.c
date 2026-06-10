@@ -320,4 +320,62 @@ bmp24 * bmp24_copy_image(bmp24 * image){
     return copie;
 }
 
+yuv ** bmp24_allocateDataYUV(int width, int height){
+    yuv ** p = malloc(height * sizeof(yuv *));
+    if (p == NULL){
+        fprintf(stderr, "Erreur d'allocation de mémoire dans bmp24_allocateDataYUV : %s\n", strerror(errno));
+        sortir(1);
+    }
+    for (int i = 0; i < height; i++){
+        p[i] = malloc(width * sizeof(yuv));
+        if (p[i] == NULL){
+            fprintf(stderr, "Erreur d'allocation de mémoire dans bmp24_allocateDataPixels : %s\n", strerror(errno));
+            for (int j = 0; j < i; j++){
+                free(p[j]);
+            }
+            free(p);
+            sortir(1);
+        }
+    }
+    return p;
+}
+
+void bmp24_equalize(bmp24 * image){
+    if (image == NULL){
+        errno = EINVAL;
+        fprintf(stderr, "Erreur l'image est NULL dans bmp24_equalize : %s\n", strerror(errno));
+        sortir(1);
+    }
+    yuv **t = bmp24_allocateDataYUV(image->width, image->height);
+    unsigned int * hist = calloc(256, sizeof(unsigned int));
+    if (hist == NULL){
+        fprintf(stderr, "Erreur d'allocation de mémoire dans bmp24_equalize : %s\n", strerror(errno));
+        sortir(1);
+    }
+    modifier_list(hist, simple);
+    for (int i = 0; i < image->height; i++){
+        for (int j = 0; j < image->width; j++){
+            t[i][j].y =  0.299 * image->data[i][j].red + 0.587 * image->data[i][j].green + 0.114 * image->data[i][j].blue;
+            t[i][j].u =  -0.14713 * image->data[i][j].red - 0.28886 * image->data[i][j].green + 0.436 * image->data[i][j].blue;
+            t[i][j].v =  0.615 * image->data[i][j].red -0.51499 * image->data[i][j].green - 0.10001 * image->data[i][j].blue;
+            hist[(int)t[i][j].y]++;
+        }
+    }
+    unsigned int * cdf = bmp8_computeCDF(hist);
+    actualiser(hist);
+    for (int i = 0; i < image->height; i++){
+        for (int j = 0; j < image->width; j++){
+            t[i][j].y = cdf[(int)t[i][j].y];
+        }
+    }
+    actualiser(cdf);
+    for (int i = 0; i < image->height; i++){
+        for (int j = 0; j <image->width; j++){
+            image->data[i][j].red = equilibrage(t[i][j].y + 1.13983 * t[i][j].v);
+            image->data[i][j].green = equilibrage(t[i][j].y - 0.39465 * t[i][j].u - 0.58060 * t[i][j].v);
+            image->data[i][j].blue = equilibrage(t[i][j].y + 2.03211 * t[i][j].u);
+        }
+    }
+    bmp24_freeDataPixels((pixel **)t, image->height);
+}
 

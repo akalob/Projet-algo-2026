@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <stdint.h>
+#include "image_8_bits.h"
 
 // Constantes pour les offsets des champs de l'en-tête BMP
 #define BITMAP_MAGIC 0x00 // offset 0
@@ -36,6 +37,12 @@ uint8_t red;
 uint8_t green;
 uint8_t blue;
 } pixel;
+
+typedef struct {
+float y;
+float u;
+float v;
+} yuv;
 
 
 typedef struct {
@@ -88,5 +95,9 @@ uint8_t equilibrage (int value);
 pixel bmp24_convolution (bmp24 * image, int x, int y, float kernel[3][3], int kernelSize);
 void bmp24_apply_filter (bmp24 * image, int kernel);
 bmp24 * bmp24_copy_image(bmp24 * image);
+//Histogrammes 
+void bmp24_equalize(bmp24 * image);
+yuv ** bmp24_allocateDataYUV(int width, int height);
+
 
 #endif

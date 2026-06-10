@@ -54,9 +54,7 @@ void actualiser(void * pointeur){
     list * previous = NULL;
     while (temp->pointeur != pointeur){
         if (temp->suivant == NULL){
-            errno = ENOENT;
-            fprintf(stderr, "Impossible de trouver le pointeur dans actualiser : %s\n", strerror(errno));
-            sortir(1);
+            return;
         }
         previous = temp;
         temp = temp->suivant;

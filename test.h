@@ -13,5 +13,9 @@ void fonction_principale_bmp24(void);
 void affichage_erreur_copieImage_bmp24(void);
 void bmp24_printInfo(const bmp24 * image, const char * nom_variable);
 void test_ensemble_fonction_bmp24(void);
+void test_histogram_8bits(void);
+void print_histogram_info(bmp8 *image, const char *label);
+void test_histogram_24bits(void);
+void print_histogram_info_24(bmp24 *image, const char *label);
 
 #endif

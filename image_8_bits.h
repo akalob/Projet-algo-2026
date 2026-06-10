@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <math.h>
 
 #define boxBlur 1
 #define gaussianBlur 2
@@ -35,5 +36,10 @@ void bmp8_brightness(bmp8 * image, int value);
 void bmp8_threshold(bmp8 * image, int threshold); 
 void bmp8_applyFilter(bmp8 * image, float kernel[3][3], int kernelSize); 
 void bmp8_changement_image(bmp8 * image, int kernel);
+// Histogrames
+unsigned int * bmp8_computeHistogram(bmp8 * image);
+unsigned int * bmp8_computeCDF(unsigned int * hist);
+void bmp8_equalize(bmp8 * image, unsigned int * hist_eq);
+
 
 #endif

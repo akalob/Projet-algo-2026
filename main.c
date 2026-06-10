@@ -5,6 +5,6 @@
 #include "test.h"
 
 int main (void){
-    test_ensemble_fonction_bmp24();
+    test_histogram_24bits();
     sortir(0);
 }
