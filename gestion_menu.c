@@ -1,7 +1,7 @@
 #include "gestion_menu.h"
 int somme = 0;
 #define n1 5
-#define n2 6
+#define n2 8
 
 void afficher_menu(void)
 {
@@ -48,7 +48,7 @@ void charger_image(void)
         s[i] = tolower(s[i]);
     }
     char *s1[n1] = {"barbara_gray", "barbara_gray.bmp", "barbara", "gris", "gray"};
-    char *s2[n2] = {"flowers_color", "flowers_color.bmp", "flower", "color", "couleur", "fleur"};
+    char *s2[n2] = {"flowers_color", "flowers_color.bmp", "flower", "color", "couleur", "fleur", "flowers", "fleurs"};
     bmp8 *image = NULL;
     for (int i = 0; i < n1; i++)
     {
