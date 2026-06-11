@@ -7,10 +7,9 @@
 #include "memoire.h"
 #include <stdio.h>
 
-void fonction_principale_bmp8(void);
 void test_ensemble_des_fonctions_bmp8(void);
-void fonction_principale_bmp24(void);
 void affichage_erreur_copieImage_bmp24(void);
+void bmp8_printInfo(const bmp8 *image, const char *nom_variable);
 void bmp24_printInfo(const bmp24 * image, const char * nom_variable);
 void test_ensemble_fonction_bmp24(void);
 void test_histogram_8bits(void);

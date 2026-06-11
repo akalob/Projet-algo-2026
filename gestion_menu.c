@@ -21,10 +21,11 @@ void afficher_menu(void)
         fprintf(stdout, "\t4. Afficher les informations de l'image\n");
         fprintf(stdout, "\t5. Copier image\n");
         fprintf(stdout, "\t6. Equilibrer l'image\n");
-        fprintf(stdout, "\t7. Quitter\n");
+        fprintf(stdout, "\t7. Utiliser les fonctions test\n");
+        fprintf(stdout, "\t8. Quitter\n");
         scanf("%d", &result);
         getchar();
-        if (result > 0 && result < 8)
+        if (result > 0 && result < 9)
         {
             fprintf(stdout, ">>> Votre choix : %d\n", result);
             attendre(500);
@@ -336,7 +337,7 @@ void copier_image(void)
     afficher_menu();
 }
 
-void equiibre_image(void)
+void equilibre_image(void)
 {
     fprintf(stdout, "Chemin de l'image a equilibrer : ");
     char s[100];
@@ -362,6 +363,139 @@ void equiibre_image(void)
     afficher_menu();
 }
 
+void test_fonct(void){
+    fprintf(stdout, "Choisissez un test : ");
+    fprintf(stdout, "\n\t1. Test des fonctions bmp8");
+    fprintf(stdout, "\n\t2. Test des histogrammes bmp8");
+    fprintf(stdout, "\n\t3. Afficher ensemble des informations bmp8");
+    fprintf(stdout, "\n\t4. Afficher informations histogrammes bmp8");
+    fprintf(stdout, "\n\t5. Test des fonctions bmp24");
+    fprintf(stdout, "\n\t6. Test des histogrammes bmp24");
+    fprintf(stdout, "\n\t7. Afficher ensemble des informations bmp24");
+    fprintf(stdout, "\n\t8. Afficher informations histogrammes bmp24");
+    fprintf(stdout, "\n\t9. Retour");
+    int a = 0;
+    scanf("%d", &a);
+    getchar();
+    if (a < 1 || a > 9){
+        fprintf(stdout, "\nChoix invalide\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    if (a == 1){
+        test_ensemble_des_fonctions_bmp8();
+        attendre(7000);
+        fprintf(stdout, "\n\n\n\n\n");
+        afficher_menu();
+    }
+    if (a == 2){
+        test_histogram_8bits();
+        attendre(7000);
+        fprintf(stdout, "\n\n\n\n\n");
+        afficher_menu();
+    }
+    if (a == 3){
+        fprintf(stdout, "\nChemin de l'image :");
+        char s[100];
+        fgets(s, sizeof(s), stdin);
+        s[strcspn(s, "\n")] = '\0';
+        list * fichier = recherche(s);
+        if (fichier == NULL){
+            fprintf(stdout, "\nFichier introuvable\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (fichier->type != bmp_8){
+            fprintf(stdout, "Le type de l'image est incorrect\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        bmp8_printInfo(fichier->pointeur, fichier->nom);
+        attendre(7000);
+        fprintf(stdout, "\n\n\n\n\n");
+        afficher_menu();
+    }
+    if (a == 4){
+    fprintf(stdout, "\nChemin de l'image :");
+        char s[100];
+        fgets(s, sizeof(s), stdin);
+        s[strcspn(s, "\n")] = '\0';
+        list * fichier = recherche(s);
+        if (fichier == NULL){
+            fprintf(stdout, "\nFichier introuvable\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (fichier->type != bmp_8){
+            fprintf(stdout, "Le type de l'image est incorrect\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        print_histogram_info(fichier->pointeur, fichier->nom);
+        attendre(7000);
+        fprintf(stdout, "\n\n\n\n\n");
+        afficher_menu();
+    }
+    if (a == 5){
+        test_ensemble_fonction_bmp24();
+        attendre(7000);
+        fprintf(stdout, "\n\n\n\n\n");
+        afficher_menu();
+    }
+    if (a == 6){
+        test_histogram_24bits();
+        attendre(7000);
+        fprintf(stdout, "\n\n\n\n\n");
+        afficher_menu();
+    }
+    if (a == 7){
+        fprintf(stdout, "\nChemin de l'image :");
+        char s[100];
+        fgets(s, sizeof(s), stdin);
+        s[strcspn(s, "\n")] = '\0';
+        list * fichier = recherche(s);
+        if (fichier == NULL){
+            fprintf(stdout, "\nFichier introuvable\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (fichier->type != bmp_24){
+            fprintf(stdout, "Le type de l'image est incorrect\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        bmp24_printInfo(fichier->pointeur, fichier->nom);
+        attendre(7000);
+        fprintf(stdout, "\n\n\n\n\n");
+        afficher_menu();
+    }
+    if (a == 8){
+        fprintf(stdout, "\nChemin de l'image :");
+        char s[100];
+        fgets(s, sizeof(s), stdin);
+        s[strcspn(s, "\n")] = '\0';
+        list * fichier = recherche(s);
+        if (fichier == NULL){
+            fprintf(stdout, "\nFichier introuvable\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        if (fichier->type != bmp_24){
+            fprintf(stdout, "Le type de l'image est incorrect\n");
+            attendre(1000);
+            afficher_menu();
+        }
+        print_histogram_info_24(fichier->pointeur, fichier->nom);
+        attendre(7000);
+        fprintf(stdout, "\n\n\n\n\n");
+        afficher_menu();
+    }
+    if (a == 9){
+        attendre(1000);
+        afficher_menu();
+    }
+}
+
 void gestion_sous_menu(int result)
 {
     if (result == 1)
@@ -385,9 +519,12 @@ void gestion_sous_menu(int result)
         copier_image();
     }
     else if (result == 6){
-        equiibre_image();
+        equilibre_image();
     }
-    else if (result == 7)
+    else if (result == 7){
+        test_fonct();
+    }
+    else if (result == 8)
     {
         sortir(0);
     }
