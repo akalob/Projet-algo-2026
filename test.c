@@ -1,7 +1,7 @@
 #include "test.h"
 
 void fonction_principale_bmp8(void){
-    bmp8 * image = bmp8_load_image("barbara_gray (1).bmp");
+    bmp8 * image = bmp8_load_image("barbara_gray.bmp");
     bmp8 * image2  = bmp8_copy_image(image, "barbara_copie_brightness.bmp");
     bmp8_print_info(image);
     bmp8_brightness(image2, 200); 
@@ -26,12 +26,12 @@ void affichage_erreur_copieImage_bmp24(void){
     bmp24_printInfo(imageCopie, "imageCopie");
 
     // 3. Sauvegarde
-    printf("--- ÉCRITURE DU FICHIER ---\n");
+    printf("--- eCRITURE DU FICHIER ---\n");
     bmp24_saveImage(imageCopie, "copie_negative_flowers.bmp");
 }
 
 void test_ensemble_des_fonctions_bmp8(void){
-    const char *image_entree = "barbara_gray (1).bmp";
+    const char *image_entree = "barbara_gray.bmp";
     
     printf("==================================================\n");
     printf("    TESTS VISUELS ET SAUVEGARDES AUTOMATIQUES     \n");
@@ -42,36 +42,36 @@ void test_ensemble_des_fonctions_bmp8(void){
     bmp8 *img_origine = bmp8_load_image(image_entree);
     
     if (img_origine == NULL) {
-        fprintf(stderr, "❌ Impossible de charger l'image de test.\n");
+        fprintf(stderr, "Impossible de charger l'image de test.\n");
         sortir(1);
     }
-    printf("✅ Image source prête.\n\n");
+    printf(" Image source prete.\n\n");
 
-    // --- TRANSFORMATION 1 : NÉGATIF ---
-    printf("[LOG] Application : Négatif...\n");
+    // --- TRANSFORMATION 1 : NeGATIF ---
+    printf("[LOG] Application : Negatif...\n");
     bmp8 *img_neg = bmp8_copy_image(img_origine, "01_test_8bit_negative.bmp");
     if (img_neg != NULL) {
         bmp8_negative(img_neg);
         bmp8_save_image("01_test_8bit_negative.bmp", img_neg);
-        printf("       -> 💾 Sauvegardé : 01_test_8bit_negative.bmp\n");
+        printf("       ->  Sauvegarde : 01_test_8bit_negative.bmp\n");
     }
 
-    // --- TRANSFORMATION 2 : LUMINOSITÉ (Facile à valider) ---
-    printf("\n[LOG] Application : Luminosité (+80)...\n");
+    // --- TRANSFORMATION 2 : LUMINOSITe (Facile a valider) ---
+    printf("\n[LOG] Application : Luminosite (+80)...\n");
     bmp8 *img_lum = bmp8_copy_image(img_origine, "02_test_8bit_brightness.bmp");
     if (img_lum != NULL) {
         bmp8_brightness(img_lum, 80); // +80 permet de voir directement si les blancs saturent proprement
         bmp8_save_image("02_test_8bit_brightness.bmp", img_lum);
-        printf("       -> 💾 Sauvegardé : 02_test_8bit_brightness.bmp\n");
+        printf("       ->  Sauvegarde : 02_test_8bit_brightness.bmp\n");
     }
 
-    // --- TRANSFORMATION 3 : SEUILLAGE (Le plus facile à checker) ---
-    printf("\n[LOG] Application : Seuillage (Seuil strict à 128)...\n");
+    // --- TRANSFORMATION 3 : SEUILLAGE (Le plus facile a checker) ---
+    printf("\n[LOG] Application : Seuillage (Seuil strict a 128)...\n");
     bmp8 *img_seuil = bmp8_copy_image(img_origine, "03_test_8bit_threshold.bmp");
     if (img_seuil != NULL) {
-        bmp8_threshold(img_seuil, 128); // Moitié noir / Moitié blanc
+        bmp8_threshold(img_seuil, 128); // Moitie noir / Moitie blanc
         bmp8_save_image("03_test_8bit_threshold.bmp", img_seuil);
-        printf("       -> 💾 Sauvegardé : 03_test_8bit_threshold.bmp\n");
+        printf("       ->  Sauvegarde : 03_test_8bit_threshold.bmp\n");
     }
 
     // --- TRANSFORMATIONS CONVOLUTIONS (Filtres) ---
@@ -97,18 +97,18 @@ void test_ensemble_des_fonctions_bmp8(void){
 
         bmp8_changement_image(img_filtree, filtres[i].id);
         bmp8_save_image(filtres[i].fichier_sortie, img_filtree);
-        printf("       -> 💾 Sauvegardé [%s] : %s\n", filtres[i].nom, filtres[i].fichier_sortie);
+        printf("       ->  Sauvegarde [%s] : %s\n", filtres[i].nom, filtres[i].fichier_sortie);
     }
 
     printf("\n==================================================\n");
-    printf("  🎉 FIN. Tous les fichiers de contrôle sont prêts !\n");
+    printf("   FIN. Tous les fichiers de controle sont prets !\n");
     printf("==================================================\n");
 }
 
 void bmp24_printInfo(const bmp24 * image, const char * nom_variable) {
     if (image == NULL) {
         printf("\n========================================\n");
-        printf("  DÉBOGAGE : %s est NULL !\n", nom_variable);
+        printf("  DeBOGAGE : %s est NULL !\n", nom_variable);
         printf("========================================\n");
         return;
     }
@@ -118,11 +118,11 @@ void bmp24_printInfo(const bmp24 * image, const char * nom_variable) {
     printf("========================================\n");
     
     printf("--- VARIABLES STRUCTURE GENERALE ---\n");
-    printf("  - Adresse en mémoire : %p\n", (void*)image);
+    printf("  - Adresse en memoire : %p\n", (void*)image);
     printf("  - Largeur (width)    : %d pixels\n", image->width);
     printf("  - Hauteur (height)   : %d pixels\n", image->height);
     printf("  - Profondeur (depth) : %d bits\n", image->colorDepth);
-    printf("  - Pointeur de données: %p\n", (void*)image->data);
+    printf("  - Pointeur de donnees: %p\n", (void*)image->data);
     if (image->data != NULL) {
         printf("    * Ligne 0 (data[0]): %p\n", (void*)image->data[0]);
     }
@@ -161,18 +161,18 @@ void test_ensemble_fonction_bmp24(void) {
     bmp24 *img_origine = bmp24_loadImage(image_entree);
     
     if (img_origine == NULL) {
-        fprintf(stderr, "❌ Erreur : Impossible de charger %s. Fin des tests BMP24.\n", image_entree);
+        fprintf(stderr, "Erreur : Impossible de charger %s. Fin des tests BMP24.\n", image_entree);
         return;
     }
-    printf("✅ Image source chargée avec succès (%dx%d).\n\n", img_origine->width, img_origine->height);
+    printf(" Image source chargee avec succes (%dx%d).\n\n", img_origine->width, img_origine->height);
 
-    // --- TEST 1 : NÉGATIF ---
-    printf("[LOG] Application : Négatif...\n");
+    // --- TEST 1 : NeGATIF ---
+    printf("[LOG] Application : Negatif...\n");
     bmp24 *img_neg = bmp24_copy_image(img_origine, "01_test_24bit_negative.bmp");
     if (img_neg != NULL) {
         bmp24_negative(img_neg);
         bmp24_saveImage(img_neg, "01_test_24bit_negative.bmp");
-        printf("       -> 💾 Sauvegardé : 01_test_24bit_negative.bmp\n");
+        printf("       ->  Sauvegarde : 01_test_24bit_negative.bmp\n");
     }
 
     // --- TEST 2 : NIVEAUX DE GRIS (GRAYSCALE) ---
@@ -181,16 +181,16 @@ void test_ensemble_fonction_bmp24(void) {
     if (img_gray != NULL) {
         bmp24_grayscale(img_gray);
         bmp24_saveImage(img_gray, "02_test_24bit_grayscale.bmp");
-        printf("       -> 💾 Sauvegardé : 02_test_24bit_grayscale.bmp\n");
+        printf("       ->  Sauvegarde : 02_test_24bit_grayscale.bmp\n");
     }
 
-    // --- TEST 3 : LUMINOSITÉ (+80) ---
-    printf("\n[LOG] Application : Luminosité (+80)...\n");
+    // --- TEST 3 : LUMINOSITe (+80) ---
+    printf("\n[LOG] Application : Luminosite (+80)...\n");
     bmp24 *img_lum = bmp24_copy_image(img_origine, "03_test_24bit_brightness.bmp");
     if (img_lum != NULL) {
         bmp24_brightness(img_lum, 80);
         bmp24_saveImage(img_lum, "03_test_24bit_brightness.bmp");
-        printf("       -> 💾 Sauvegardé : 03_test_24bit_brightness.bmp\n");
+        printf("       ->  Sauvegarde : 03_test_24bit_brightness.bmp\n");
     }
 
     // --- TEST 4 : FILTRES DE CONVOLUTION ---
@@ -220,13 +220,13 @@ void test_ensemble_fonction_bmp24(void) {
         // Appel de ta fonction globale de filtrage
         bmp24_apply_filter(img_filtree, filtres[i].id);
         
-        // Sauvegarde du résultat
+        // Sauvegarde du resultat
         bmp24_saveImage(img_filtree, filtres[i].fichier_sortie);
-        printf("       💾 Sauvegardé : %s\n", filtres[i].fichier_sortie);
+        printf("        Sauvegarde : %s\n", filtres[i].fichier_sortie);
     }
 
     printf("\n==================================================\n");
-    printf("  🎉 FIN DES TESTS BMP24. Fichiers de contrôle prêts !\n");
+    printf("   FIN DES TESTS BMP24. Fichiers de controle prets !\n");
     printf("==================================================\n");
 }
 
