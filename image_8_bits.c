@@ -451,3 +451,11 @@ void bmp8_equalize(bmp8 *image, unsigned int *hist_eq)
         image->data[i] = temp;
     }
 }
+
+void bmp8_gestion_histo(bmp8 * image){
+    unsigned int * hist = bmp8_computeHistogram(image);
+    unsigned int * hist_eq = bmp8_computeCDF(hist);
+    bmp8_equalize(image, hist_eq);
+    actualiser(hist);
+    actualiser(hist_eq);
+}

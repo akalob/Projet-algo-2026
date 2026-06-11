@@ -40,6 +40,7 @@ void bmp8_changement_image(bmp8 * image, int kernel);
 unsigned int * bmp8_computeHistogram(bmp8 * image);
 unsigned int * bmp8_computeCDF(unsigned int * hist);
 void bmp8_equalize(bmp8 * image, unsigned int * hist_eq);
+void bmp8_gestion_histo(bmp8 * image);
 
 
 #endif

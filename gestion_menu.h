@@ -16,5 +16,6 @@ void appliquer_filtre(void);
 void sauvegarder_image(void);
 void charger_image(void);
 void copier_image(void);
+void equiibre_image(void);
 
 #endif

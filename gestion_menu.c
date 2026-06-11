@@ -12,7 +12,7 @@ void afficher_menu(void)
         sortir(0);
     }
     int result = 0;
-    while (result < 1 || result > 6)
+    while (result < 1 || result > 7)
     {
         fprintf(stdout, "Veuillez choisir une option : \n");
         fprintf(stdout, "\t1. Ouvrir une image\n");
@@ -20,10 +20,11 @@ void afficher_menu(void)
         fprintf(stdout, "\t3. Appliquer un filtre\n");
         fprintf(stdout, "\t4. Afficher les informations de l'image\n");
         fprintf(stdout, "\t5. Copier image\n");
-        fprintf(stdout, "\t6. Quitter\n");
+        fprintf(stdout, "\t6. Equilibrer l'image\n");
+        fprintf(stdout, "\t7. Quitter\n");
         scanf("%d", &result);
         getchar();
-        if (result > 0 && result < 7)
+        if (result > 0 && result < 8)
         {
             fprintf(stdout, ">>> Votre choix : %d\n", result);
             attendre(500);
@@ -61,7 +62,7 @@ void charger_image(void)
             }
             bmp8_load_image("barbara_gray.bmp");
             fprintf(stdout, "Image chargee avec succes !\n");
-            list * fichier_1 = recherche("barbara_gray.bmp");
+            list *fichier_1 = recherche("barbara_gray.bmp");
             fprintf(stdout, "Chemin : %s\n", fichier_1->nom);
             attendre(1000);
             afficher_menu();
@@ -79,7 +80,7 @@ void charger_image(void)
             }
             bmp24_loadImage("flowers_color.bmp");
             fprintf(stdout, "Image chargee avec succes !\n");
-            list * fichier_1 = recherche("flowers_color.bmp");
+            list *fichier_1 = recherche("flowers_color.bmp");
             fprintf(stdout, "Chemin : %s\n", fichier_1->nom);
             attendre(1000);
             afficher_menu();
@@ -299,13 +300,15 @@ void afficher_info(void)
     afficher_menu();
 }
 
-void copier_image(void){
+void copier_image(void)
+{
     fprintf(stdout, "Chemin de l'image a copier : ");
     char s[100];
     fgets(s, sizeof(s), stdin);
     s[strcspn(s, "\n")] = '\0';
-    list * fichier = recherche(s);
-    if (fichier == NULL){
+    list *fichier = recherche(s);
+    if (fichier == NULL)
+    {
         fprintf(stdout, "Fichier introuvable\n");
         attendre(1000);
         afficher_menu();
@@ -314,12 +317,14 @@ void copier_image(void){
     char d[100];
     fgets(d, sizeof(d), stdin);
     d[strcspn(d, "\n")] = '\0';
-    if (0 == strcmp(s, d)){
+    if (0 == strcmp(s, d))
+    {
         fprintf(stdout, "Les deux noms sont identiques\n");
         attendre(1000);
         afficher_menu();
     }
-    if (fichier->type == bmp_8){
+    if (fichier->type == bmp_8)
+    {
         bmp8_copy_image(fichier->pointeur, d);
         fprintf(stdout, "Image copiee avec succes !\n");
         attendre(1000);
@@ -327,6 +332,32 @@ void copier_image(void){
     }
     bmp24_copy_image(fichier->pointeur, d);
     fprintf(stdout, "Image copiee avec succes !\n");
+    attendre(1000);
+    afficher_menu();
+}
+
+void equiibre_image(void)
+{
+    fprintf(stdout, "Chemin de l'image a equilibrer : ");
+    char s[100];
+    fgets(s, sizeof(s), stdin);
+    s[strcspn(s, "\n")] = '\0';
+    list *fichier = recherche(s);
+    if (fichier == NULL)
+    {
+        fprintf(stdout, "Fichier introuvable\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    if (fichier->type == bmp_8)
+    {
+        bmp8_gestion_histo(fichier->pointeur);
+        fprintf(stdout, "Image equilibree avec succes !\n");
+        attendre(1000);
+        afficher_menu();
+    }
+    bmp24_equalize(fichier->pointeur);
+    fprintf(stdout, "Image equilibree avec succes !\n");
     attendre(1000);
     afficher_menu();
 }
@@ -354,6 +385,10 @@ void gestion_sous_menu(int result)
         copier_image();
     }
     else if (result == 6){
+        equiibre_image();
+    }
+    else if (result == 7)
+    {
         sortir(0);
     }
     afficher_menu();
