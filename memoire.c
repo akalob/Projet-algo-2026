@@ -202,6 +202,7 @@ int afficher_chemin(void)
     while (temp != NULL)
     {
         fprintf(stdout, "%d. %s\n", temp->position, temp->nom);
+        Sleep(25);
         temp = temp->suivant;
     }
     return 1;

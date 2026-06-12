@@ -1,12 +1,10 @@
 #include "gestion_menu.h"
 int somme = 0;
-#define n1 5
-#define n2 8
 
 void afficher_menu(void)
 {
     somme++;
-    if (somme == 40)
+    if (somme == 50)
     {
         fprintf(stdout, "Veuillez relancer le programme\n");
         sortir(0);
@@ -15,26 +13,36 @@ void afficher_menu(void)
     while (result < 1 || result > 7)
     {
         fprintf(stdout, "Veuillez choisir une option : \n");
+        Sleep(25);
         fprintf(stdout, "\t1. Ouvrir une image\n");
+        Sleep(25);
         fprintf(stdout, "\t2. Sauvegarder une image\n");
+        Sleep(25);
         fprintf(stdout, "\t3. Appliquer un filtre\n");
+        Sleep(25);
         fprintf(stdout, "\t4. Afficher les informations de l'image\n");
+        Sleep(25);
         fprintf(stdout, "\t5. Copier image\n");
+        Sleep(25);
         fprintf(stdout, "\t6. Equilibrer l'image\n");
+        Sleep(25);
         fprintf(stdout, "\t7. Afficher liste des images en memoire\n");
+        Sleep(25);
         fprintf(stdout, "\t8. Utiliser les fonctions test\n");
+        Sleep(25);
         fprintf(stdout, "\t9. Quitter\n");
+        Sleep(25);
         scanf("%d", &result);
         vider_buffer();
         if (result > 0 && result < 10)
         {
             fprintf(stdout, ">>> Votre choix : %d\n", result);
-            Sleep(500);
+            Sleep(1000);
             gestion_sous_menu(result);
             sortir(0);
         }
         fprintf(stdout, "Choix invalide\n");
-        Sleep(1000);
+        Sleep(2500);
     }
     sortir(0);
 }
@@ -49,53 +57,53 @@ void charger_image(void)
     {
         s[i] = tolower(s[i]);
     }
-    char *s1[n1] = {"barbara_gray", "barbara_gray.bmp", "barbara", "gris", "gray"};
-    char *s2[n2] = {"flowers_color", "flowers_color.bmp", "flower", "color", "couleur", "fleur", "flowers", "fleurs"};
-    bmp8 *image = NULL;
-    for (int i = 0; i < n1; i++)
+    if (levenshtein_technique(s, "barbara", 3) == TRUE || levenshtein_technique(s, "barbara_gray.bmp", 3) == TRUE || levenshtein_technique(s, "barbara gray", 3) == TRUE)
     {
-        if (0 == strcmp(s1[i], s))
+        list *fichier = recherche("barbara_gray.bmp");
+        if (fichier != NULL)
         {
-            list *fichier = recherche("barbara_gray.bmp");
-            if (fichier != NULL)
-            {
-                fprintf(stdout, "Image deja charger \n");
-                afficher_menu();
-            }
-            bmp8_load_image("barbara_gray.bmp");
-            fprintf(stdout, "Image chargee avec succes !\n");
-            list *fichier_1 = recherche("barbara_gray.bmp");
-            modifier_chemin(fichier_1->pointeur, fichier_1->nom);
-            Sleep(1000);
+            fprintf(stdout, "Image deja charger \n");
+            Sleep(2000);
             afficher_menu();
         }
+        bmp8_load_image("barbara_gray.bmp");
+        fprintf(stdout, "Image chargee avec succes !\n");
+        list *fichier_1 = recherche("barbara_gray.bmp");
+        modifier_chemin(fichier_1->pointeur, fichier_1->nom);
+        Sleep(1000);
+        afficher_menu();
     }
-    for (int i = 0; i < n2; i++)
+
+    if (levenshtein_technique(s, "flower", 3) == TRUE || levenshtein_technique(s, "flowers_color.bmp", 3) == TRUE || levenshtein_technique(s, "flowers color", 3) == TRUE)
     {
-        if (0 == strcmp(s2[i], s))
+        list *fichier = recherche("flowers_color.bmp");
+        if (fichier != NULL)
         {
-            list *fichier = recherche("flowers_color.bmp");
-            if (fichier != NULL)
-            {
-                fprintf(stdout, "Image deja charger \n");
-                afficher_menu();
-            }
-            bmp24_loadImage("flowers_color.bmp");
-            fprintf(stdout, "Image chargee avec succes !\n");
-            list *fichier_1 = recherche("flowers_color.bmp");
-            modifier_chemin(fichier_1->pointeur, fichier_1->nom);
-            Sleep(1000);
+            fprintf(stdout, "Image deja charger \n");
+            Sleep(2000);
             afficher_menu();
         }
+        bmp24_loadImage("flowers_color.bmp");
+        fprintf(stdout, "Image chargee avec succes !\n");
+        list *fichier_1 = recherche("flowers_color.bmp");
+        modifier_chemin(fichier_1->pointeur, fichier_1->nom);
+        Sleep(1000);
+        afficher_menu();
     }
+
     fprintf(stdout, "Choix invalide\n");
-    Sleep(1000);
+    Sleep(2000);
     afficher_menu();
 }
 
 void sauvegarder_image(void)
 {
     list *fichier = trouver_image_utilisteur(0);
+    if (strcmp(fichier->nom, "barbara_gray.bmp") == 0 || strcmp(fichier->nom,"flowers_color.bmp") == 0){
+        fprintf(stdout, "Ne touchez pas aux fichiers originaux");
+        Sleep(2000);
+        afficher_menu();
+    }
     if (fichier->type == bmp_8)
     {
         bmp8_save_image(fichier->nom, fichier->pointeur);
@@ -115,16 +123,31 @@ void sauvegarder_image(void)
 void appliquer_filtre(void)
 {
     list *fichier = trouver_image_utilisteur(0);
+    if (strcmp(fichier->nom, "barbara_gray.bmp") == 0 || strcmp(fichier->nom,"flowers_color.bmp") == 0){
+        fprintf(stdout, "Ne modifiez pas les fichiers originaux");
+        Sleep(2000);
+        afficher_menu();
+    }
     fprintf(stdout, "Veuillez choisir un filtre :");
+    Sleep(25);
     fprintf(stdout, "\n\t1. Negatif\n");
+    Sleep(25);
     fprintf(stdout, "\t2. Luminosite\n");
+    Sleep(25);
     fprintf(stdout, "\t3. Binarisation\n");
+    Sleep(25);
     fprintf(stdout, "\t4. Flou\n");
+    Sleep(25);
     fprintf(stdout, "\t5. Flou gaussien\n");
+    Sleep(25);
     fprintf(stdout, "\t6. Nettete\n");
+    Sleep(25);
     fprintf(stdout, "\t7. Contours\n");
+    Sleep(25);
     fprintf(stdout, "\t8. Relief\n");
+    Sleep(25);
     fprintf(stdout, "\t9. Retourner au menu precedent\n");
+    Sleep(25);
     int choix = 0;
     scanf("%d", &choix);
     vider_buffer();
@@ -133,7 +156,7 @@ void appliquer_filtre(void)
         fprintf(stdout, ">>> Votre choix : %d\n", choix);
         if (choix == 9)
         {
-            Sleep(500);
+            Sleep(1000);
             afficher_menu();
         }
         if (choix == 1)
@@ -265,7 +288,7 @@ void afficher_info(void)
     if (fichier->type != bmp_8)
     {
         fprintf(stdout, "Acces aux informations limite aux fichier de type 8 bits\n");
-        Sleep(1000);
+        Sleep(2000);
         afficher_menu();
     }
     bmp8_print_info(fichier->pointeur);
@@ -286,7 +309,7 @@ void copier_image(void)
     if (nom != NULL)
     {
         fprintf(stdout, "Une image existe deja avec ce nom\n");
-        Sleep(1000);
+        Sleep(2000);
         afficher_menu();
     }
     if (fichier->type == bmp_8)
@@ -307,6 +330,11 @@ void copier_image(void)
 void equilibre_image(void)
 {
     list *fichier = trouver_image_utilisteur(0);
+    if (strcmp(fichier->nom, "barbara_gray.bmp") == 0 || strcmp(fichier->nom,"flowers_color.bmp") == 0){
+        fprintf(stdout, "Ne modifiez pas les fichiers originaux");
+        Sleep(2000);
+        afficher_menu();
+    }
     if (fichier->type == bmp_8)
     {
         bmp8_gestion_histo(fichier->pointeur);
@@ -324,21 +352,30 @@ void test_fonct(void)
 {
     fprintf(stdout, "Choisissez un test : ");
     fprintf(stdout, "\n\t1. Test des fonctions bmp8");
+    Sleep(25);
     fprintf(stdout, "\n\t2. Test des histogrammes bmp8");
+    Sleep(25);
     fprintf(stdout, "\n\t3. Afficher ensemble des informations bmp8");
+    Sleep(25);
     fprintf(stdout, "\n\t4. Afficher informations histogrammes bmp8");
+    Sleep(25);
     fprintf(stdout, "\n\t5. Test des fonctions bmp24");
+    Sleep(25);
     fprintf(stdout, "\n\t6. Test des histogrammes bmp24");
+    Sleep(25);
     fprintf(stdout, "\n\t7. Afficher ensemble des informations bmp24");
+    Sleep(25);
     fprintf(stdout, "\n\t8. Afficher informations histogrammes bmp24");
+    Sleep(25);
     fprintf(stdout, "\n\t9. Retour\n");
+    Sleep(25);
     int a = 0;
     scanf("%d", &a);
     vider_buffer();
     if (a < 1 || a > 9)
     {
         fprintf(stdout, "\nChoix invalide\n");
-        Sleep(1000);
+        Sleep(2000);
         afficher_menu();
     }
     fprintf(stdout, "Votre choix >> %d\n", a);
@@ -466,7 +503,7 @@ list *trouver_image_utilisteur(int type)
     if (a < 1 || a > taille_liste)
     {
         fprintf(stdout, "Ce numero ne correspond a aucun fichier\n");
-        Sleep(1000);
+        Sleep(2000);
         afficher_menu();
     }
     fprintf(stdout, "Votre choix >> %d\n", a);
@@ -475,14 +512,14 @@ list *trouver_image_utilisteur(int type)
     if (p == NULL)
     {
         fprintf(stdout, "Position introuvable\n");
-        Sleep(1000);
+        Sleep(2000);
         afficher_menu();
     }
     list *fichier = recherche(p->nom);
     if (fichier == NULL)
     {
         fprintf(stdout, "\nFichier introuvable\n");
-        Sleep(1000);
+        Sleep(2000);
         afficher_menu();
     }
     if (type != 0)
@@ -490,7 +527,7 @@ list *trouver_image_utilisteur(int type)
         if (fichier->type != type)
         {
             fprintf(stdout, "Le type de l'image est incorrect\n");
-            Sleep(1000);
+            Sleep(2000);
             afficher_menu();
         }
     }
@@ -501,11 +538,62 @@ void montrer_les_images(void)
     int a = afficher_chemin();
     if (a == 0)
     {
-        Sleep(1000);
+        Sleep(2000);
         afficher_menu();
     }
     Sleep(1000);
     fprintf(stdout, "Appuyer sur ENTRER pour continuer ...\n");
     getchar();
     afficher_menu();
+}
+
+bool levenshtein_technique(const char *a, const char *b, int max)
+{
+    if (a == NULL || b == NULL)
+    {
+        errno = EINVAL;
+        fprintf(stderr, "Erreur les arguments sont NULL dans levenshtein_technique : %s\n", strerror(errno));
+        sortir(1);
+    }
+    size_t t1 = strlen(a) + 1;
+    size_t t2 = strlen(b) + 1;
+    int tab[t1][t2];
+    for (int i = 0; i < t1; i++)
+    {
+        tab[i][0] = i;
+    }
+    for (int j = 0; j < t2; j++)
+    {
+        tab[0][j] = j;
+    }
+    for (int i = 1; i < t1; i++)
+    {
+        for (int j = 1; j < t2; j++)
+        {
+            if (a[i - 1] == b[j - 1])
+            {
+                tab[i][j] = tab[i - 1][j - 1];
+            }
+            else
+            {
+                int min = minimum(tab[i][j - 1], tab[i - 1][j]);
+                min = minimum(min, tab[i - 1][j - 1]);
+                tab[i][j] = min + 1;
+            }
+        }
+    }
+    if (tab[t1 - 1][t2 - 1] > max)
+    {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+int minimum(int a, int b)
+{
+    if (a < b)
+    {
+        return a;
+    }
+    return b;
 }

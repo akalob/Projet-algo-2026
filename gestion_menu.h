@@ -8,6 +8,7 @@
 #include "test.h"
 #include "memoire.h"
 #include <windows.h>
+#include <stdbool.h>
 
 void afficher_menu(void);
 void gestion_sous_menu(int result);
@@ -20,5 +21,7 @@ void equilibre_image(void);
 void test_fonct(void);
 list * trouver_image_utilisteur(int type);
 void montrer_les_images(void);
+int minimum(int a, int b);
+bool levenshtein_technique(const char *a, const char *b, int max);
 
 #endif
