@@ -91,6 +91,7 @@ void bmp24_saveImage (bmp24 * image, const char * filename);
 void bmp24_negative (bmp24 * image);
 void bmp24_grayscale (bmp24 * image);
 void bmp24_brightness (bmp24 * image, int value);
+void bmp24_threshold(bmp24 *image, int threshold);
 uint8_t equilibrage (int value);
 pixel bmp24_convolution (bmp24 * image, int x, int y, float kernel[3][3], int kernelSize);
 void bmp24_apply_filter (bmp24 * image, int kernel);

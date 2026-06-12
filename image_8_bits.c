@@ -261,7 +261,6 @@ void bmp8_threshold(bmp8 *image, int threshold)
 
 void bmp8_applyFilter(bmp8 *image, float kernel[3][3], int kernelSize)
 {
-    fprintf(stdout, "VERSION DEBUG\n");
     if (image == NULL)
     {
         errno = EINVAL;
