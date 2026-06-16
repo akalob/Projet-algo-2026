@@ -379,7 +379,7 @@ void test_fonct(void)
         afficher_menu();
     }
     fprintf(stdout, "Votre choix >> %d\n", a);
-    Sleep(1000);
+    Sleep(50);
     if (a == 1)
     {
         test_ensemble_des_fonctions_bmp8();
@@ -483,6 +483,8 @@ void gestion_sous_menu(int result)
     }
     else if (result == 9)
     {
+        fprintf(stdout, "/Fin de programme/\n");
+        Sleep(1000);
         sortir(0);
     }
     afficher_menu();
@@ -541,8 +543,8 @@ void montrer_les_images(void)
         Sleep(2000);
         afficher_menu();
     }
-    Sleep(1000);
-    fprintf(stdout, "Appuyer sur ENTRER pour continuer ...\n");
+    Sleep(25);
+    fprintf(stdout, "Appuyer sur ENTRER pour continuer ...");
     getchar();
     afficher_menu();
 }
