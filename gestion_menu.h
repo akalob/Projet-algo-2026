@@ -7,7 +7,12 @@
 #include "image_8_bits.h"
 #include "test.h"
 #include "memoire.h"
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include <unistd.h>
+#define Sleep(ms) usleep((ms) * 1000)
+#endif
 #include <stdbool.h>
 
 void afficher_menu(void);
@@ -19,7 +24,7 @@ void charger_image(void);
 void copier_image(void);
 void equilibre_image(void);
 void test_fonct(void);
-list * trouver_image_utilisteur(int type);
+list *trouver_image_utilisteur(int type);
 void montrer_les_images(void);
 int minimum(int a, int b);
 bool levenshtein_technique(const char *a, const char *b, int max);
